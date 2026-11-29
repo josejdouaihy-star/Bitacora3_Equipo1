@@ -87,4 +87,4 @@ python -m venv .venv
 - `experiments/` — Scripts reproducibles, `datos_crudos.csv`, `resumen_experimentos.json` y `graficas/`.
 - `logs/` — Bitacora JSONL (`auditoria.jsonl`), `matriz_deteccion.json`, respuestas reales de Ollama y `registro_ia.md`.
 - `bitacora/` — Avance del martes 1 de diciembre (`bitacora_avance_01dic.md`).
-- `report/` — Informe tecnico PDF y anexos (entrega `v1.0-final`).
+- `report/` — Informe oficial y anexos (`Equipo1_Informe_Agente_Auditoria_SIDOR.docx`).
