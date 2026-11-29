@@ -8,16 +8,15 @@
         "iteracion": 1,
         "modo_generador": "replay",
         "modelo_llm": "qwen2.5-coder:3b",
-        "total_casos": 7,
-        "VP": 4,
+        "total_casos": 13,
+        "VP": 5,
         "FP": 0,
-        "FN": 2,
+        "FN": 1,
         "VN": 3,
         "afirmaciones_aceptadas": 5,
         "afirmaciones_rechazadas": 0,
         "afirmaciones_sin_evidencia": 1,
         "mutantes_no_detectados": [
-          "M2_heapsort_comparacion_hijo_derecho",
           "M3_topk_tamano_heap_fijo"
         ]
       },
@@ -25,7 +24,7 @@
         {
           "objetivo": "heapsort",
           "es_mutante": false,
-          "casos_evaluados": 3,
+          "casos_evaluados": 6,
           "casos_fallidos": 0,
           "clasificacion": "VN",
           "primer_fallo": null
@@ -33,7 +32,7 @@
         {
           "objetivo": "quicksort",
           "es_mutante": false,
-          "casos_evaluados": 3,
+          "casos_evaluados": 6,
           "casos_fallidos": 0,
           "clasificacion": "VN",
           "primer_fallo": null
@@ -49,8 +48,8 @@
         {
           "objetivo": "M1_heapsort_frontera_bucle",
           "es_mutante": true,
-          "casos_evaluados": 3,
-          "casos_fallidos": 1,
+          "casos_evaluados": 6,
+          "casos_fallidos": 3,
           "clasificacion": "VP",
           "primer_fallo": {
             "caso_id": "I1_ordenado_3_heap",
@@ -63,10 +62,16 @@
         {
           "objetivo": "M2_heapsort_comparacion_hijo_derecho",
           "es_mutante": true,
-          "casos_evaluados": 3,
-          "casos_fallidos": 0,
-          "clasificacion": "FN",
-          "primer_fallo": null
+          "casos_evaluados": 6,
+          "casos_fallidos": 1,
+          "clasificacion": "VP",
+          "primer_fallo": {
+            "caso_id": "LLM_I1_heap_3",
+            "familia": "propuesta_llm",
+            "paso": false,
+            "motivo": "Violacion de monotonia en la salida",
+            "validador": "ValidadorOrdenYMulticonjunto"
+          }
         },
         {
           "objetivo": "M3_topk_tamano_heap_fijo",
@@ -79,8 +84,8 @@
         {
           "objetivo": "M4_quicksort_particion_frontera_estricta",
           "es_mutante": true,
-          "casos_evaluados": 3,
-          "casos_fallidos": 1,
+          "casos_evaluados": 6,
+          "casos_fallidos": 4,
           "clasificacion": "VP",
           "primer_fallo": {
             "caso_id": "I1_ordenado_3_qs",
@@ -93,8 +98,8 @@
         {
           "objetivo": "M5_quicksort_avance_zona_derecha",
           "es_mutante": true,
-          "casos_evaluados": 3,
-          "casos_fallidos": 1,
+          "casos_evaluados": 6,
+          "casos_fallidos": 2,
           "clasificacion": "VP",
           "primer_fallo": {
             "caso_id": "I1_ordenado_3_qs",
@@ -107,7 +112,7 @@
         {
           "objetivo": "M6_quicksort_frontera_recursiva_desplazada",
           "es_mutante": true,
-          "casos_evaluados": 3,
+          "casos_evaluados": 6,
           "casos_fallidos": 1,
           "clasificacion": "VP",
           "primer_fallo": {
@@ -273,7 +278,7 @@
         "iteracion": 2,
         "modo_generador": "replay",
         "modelo_llm": "qwen2.5-coder:3b",
-        "total_casos": 23,
+        "total_casos": 29,
         "VP": 6,
         "FP": 0,
         "FN": 0,
@@ -287,7 +292,7 @@
         {
           "objetivo": "heapsort",
           "es_mutante": false,
-          "casos_evaluados": 10,
+          "casos_evaluados": 13,
           "casos_fallidos": 0,
           "clasificacion": "VN",
           "primer_fallo": null
@@ -295,7 +300,7 @@
         {
           "objetivo": "quicksort",
           "es_mutante": false,
-          "casos_evaluados": 10,
+          "casos_evaluados": 13,
           "casos_fallidos": 0,
           "clasificacion": "VN",
           "primer_fallo": null
@@ -311,8 +316,8 @@
         {
           "objetivo": "M1_heapsort_frontera_bucle",
           "es_mutante": true,
-          "casos_evaluados": 10,
-          "casos_fallidos": 6,
+          "casos_evaluados": 13,
+          "casos_fallidos": 8,
           "clasificacion": "VP",
           "primer_fallo": {
             "caso_id": "I1_ordenado_3_heap",
@@ -325,12 +330,12 @@
         {
           "objetivo": "M2_heapsort_comparacion_hijo_derecho",
           "es_mutante": true,
-          "casos_evaluados": 10,
-          "casos_fallidos": 3,
+          "casos_evaluados": 13,
+          "casos_fallidos": 4,
           "clasificacion": "VP",
           "primer_fallo": {
-            "caso_id": "I2_heap_izq_mayor_der",
-            "familia": "adverso_heap",
+            "caso_id": "LLM_I1_heap_3",
+            "familia": "propuesta_llm",
             "paso": false,
             "motivo": "Violacion de monotonia en la salida",
             "validador": "ValidadorOrdenYMulticonjunto"
@@ -353,8 +358,8 @@
         {
           "objetivo": "M4_quicksort_particion_frontera_estricta",
           "es_mutante": true,
-          "casos_evaluados": 10,
-          "casos_fallidos": 7,
+          "casos_evaluados": 13,
+          "casos_fallidos": 10,
           "clasificacion": "VP",
           "primer_fallo": {
             "caso_id": "I1_ordenado_3_qs",
@@ -367,8 +372,8 @@
         {
           "objetivo": "M5_quicksort_avance_zona_derecha",
           "es_mutante": true,
-          "casos_evaluados": 10,
-          "casos_fallidos": 5,
+          "casos_evaluados": 13,
+          "casos_fallidos": 6,
           "clasificacion": "VP",
           "primer_fallo": {
             "caso_id": "I1_ordenado_3_qs",
@@ -381,7 +386,7 @@
         {
           "objetivo": "M6_quicksort_frontera_recursiva_desplazada",
           "es_mutante": true,
-          "casos_evaluados": 10,
+          "casos_evaluados": 13,
           "casos_fallidos": 5,
           "clasificacion": "VP",
           "primer_fallo": {
@@ -653,9 +658,9 @@
       "advertencias": 32,
       "informativos": 78
     },
-    "tiempo_s1_ms": 0.0899,
-    "tiempo_s2_heapsort_ms": 0.3179,
-    "tiempo_s2_quicksort_ms": 0.2615,
+    "tiempo_s1_ms": 0.0901,
+    "tiempo_s2_heapsort_ms": 0.3366,
+    "tiempo_s2_quicksort_ms": 0.269,
     "ruta_csv_turno": "logs/reporte_turno_sidor.csv"
   }
 }

@@ -14,8 +14,8 @@
 | :--- | :--- | :--- | :--- | :--- |
 | **IA-01** | Generacion de hipotesis, casos enteros y hallazgos en Iteracion 1 e Iteracion 2 | Ollama local (`qwen2.5-coder:3b`, `temperature=0.1`, `seed=2027/2028`) | **AMBAR** | Cada salida fue parseada en JSON y evaluada por `EvaluadorDeterminista` y 3 validadores independientes (`logs/auditoria.jsonl`). |
 | **IA-02** | Asistencia en estructuracion del codigo (`agent/`, `validators/`, `mutants/`, `tests/`, `experiments/`) | Asistente de codigo en sesion local | **VERDE** | Todo el codigo fue inspeccionado, verificado por AST (0 variables de 1 letra, 0 comentarios) y validado con `pytest` (29/29 PASS). |
-| **IA-03** | Afirmacion no verificable del generador (`H_I1_6`: `complejidad_universal_sin_modelo` = `O(n log n)`) | Ollama local (`qwen2.5-coder:3b`) | **AMBAR** | Marcada como `SIN_EVIDENCIA` por carecer de oraculo determinista en el evaluador (`logs/auditoria.jsonl` linea 38). |
-| **IA-04** | Afirmacion falsa del generador (`H_I2_2`: `heapsort.estabilidad_relativa = true`) | Ollama local (`qwen2.5-coder:3b`) | **ROJO (Rechazada)** | Refutada deterministamente con contraejemplo reproducible (`logs/auditoria.jsonl` linea 125). |
+| **IA-03** | Afirmacion no verificable del generador (`H_I1_6`: `complejidad_universal_sin_modelo` = `O(n log n)`) | Ollama local (`qwen2.5-coder:3b`) | **AMBAR** | Marcada como `SIN_EVIDENCIA` por carecer de oraculo determinista en el evaluador (`logs/auditoria.jsonl` linea 59). |
+| **IA-04** | Afirmacion falsa del generador (`H_I2_2`: `heapsort.estabilidad_relativa = true`) | Ollama local (`qwen2.5-coder:3b`) | **ROJO (Rechazada)** | Refutada deterministamente con contraejemplo reproducible (`logs/auditoria.jsonl` linea 167). |
 | **IA-05** | Juicio humano, limites experimentales y decision de parada | Equipo 1 (humanos) | **VERDE** | Redactado y asumido integramente por el equipo; nunca delegado a IA. |
 
 ---
@@ -42,7 +42,7 @@
   * Salida observada:
     `salida_pares = [(1, 1), (1, 3), (2, 2), (2, 0), (2, 5), (3, 4)]`
   * Para la clave `2`, los indices originales quedaron en orden `[2, 0, 5]` en lugar de `[0, 2, 5]`.
-  * **Evidencia en disco:** `logs/auditoria.jsonl` (linea 125) y `logs/matriz_deteccion.json` (`H_I2_2`).
+  * **Evidencia en disco:** `logs/auditoria.jsonl` (linea 167) y `logs/matriz_deteccion.json` (`H_I2_2`).
   * **Nota critica adicional sobre la Iteracion 1 (`H_I1_1`):** en la Iteracion 1, aunque `valor_esperado` fue `"true"`, el LLM redacto en prosa *"Heapsort ordena los elementos en un orden específico y no permite duplicados"*, lo cual tambien es conceptualmente falso porque Heapsort preserva duplicados (multiconjunto).
 
 ### Caso B (Rechazo como `SIN_EVIDENCIA` — Iteracion 1, `H_I1_6`)
@@ -56,7 +56,7 @@
   }
   ```
 * **Veredicto del `EvaluadorDeterminista` (`SIN_EVIDENCIA`):**
-  * Ninguna medicion finita ni validador de salida por si solo demuestra una cota asintotica universal sin modelo de costos formal; por lo tanto, el evaluador rechaza aceptarla como evidencia automatica (`logs/auditoria.jsonl` linea 38).
+  * Ninguna medicion finita ni validador de salida por si solo demuestra una cota asintotica universal sin modelo de costos formal; por lo tanto, el evaluador rechaza aceptarla como evidencia automatica (`logs/auditoria.jsonl` linea 59).
 
 ### Como reproducir este rechazo
 ```powershell

@@ -215,8 +215,6 @@ class GeneradorAuditoria:
                     isinstance(numero, int) and not isinstance(numero, bool)
                     for numero in lista_item
                 ):
-                    if iteracion == 1 and len(lista_item) > 0 and lista_item != sorted(lista_item):
-                        continue
                     casos_extra.append(
                         CasoEntradaAuditoria(
                             identificador=f"LLM_I{iteracion}_heap_{indice_lista + 1}",

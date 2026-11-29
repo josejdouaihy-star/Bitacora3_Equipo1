@@ -16,7 +16,7 @@
 
 ## 2. Hipotesis Formuladas
 1. **H1 (Correccion estructural del nucleo):** `heapsort` y `quicksort` preservan el multiconjunto original y el orden total para la clave SIDOR, y `top_k` cumple el certificado lineal de corte (`maximo excluido <= minimo incluido`).
-2. **H2 (Deteccion iterativa de mutantes sutiles):** Casos simples (vacio, unitario, secuencia ordenada pequena y `k=1`) no bastan para cazar mutantes sutiles de condicion de hijo derecho (`M2`) y limite de heap en extraccion parcial (`M3`), por lo que una segunda iteracion con casos adversos dirigidos reducira `FN` de `> 0` a `0`.
+2. **H2 (Deteccion iterativa de mutantes sutiles):** Casos simples iniciales (`top_k` con `k=1`, ordenado pequeno) dejan escapar al menos un mutante sutil (`M3_topk_tamano_heap_fijo` en Iteracion 1, mientras `M2` ya cae por la lista `[5, 3, 8, 1, 2]` propuesta por el LLM), por lo que una segunda iteracion con casos adversos dirigidos reducira `FN` de `1` a `0`.
 3. **H3 (Contraste experimental — Localidad, peor caso y duplicados):** En `inundacion_repetidos`, `quicksort_3v` exhibe crecimiento lineal `Theta(n)` frente a `heapsort`, mientras `quicksort_lomuto` se degrada cuadraticamente `O(n^2)` en listas ordenadas e inversas; `top_k_10` supera en velocidad al ordenamiento completo en `rafaga_sidor`.
 
 ---
@@ -43,14 +43,14 @@ Equivalente paso a paso:
 
 | Iteracion | Modo / Modelo | Casos | VP | FP | FN | VN | Mutantes no detectados (FN) | Hipotesis (Acep / Rech / SinEv) |
 | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- | :---: |
-| **1** | `ollama` / `replay` (`qwen2.5-coder:3b`) | 7 | 4 | 0 | 2 | 3 | `M2_heapsort_comparacion_hijo_derecho`, `M3_topk_tamano_heap_fijo` | 5 / 0 / 1 |
-| **2** | `ollama` / `replay` (`qwen2.5-coder:3b`) | 23 | 6 | 0 | 0 | 3 | Ninguno (`[]`) | 3 / 1 / 0 |
+| **1** | `ollama` / `replay` (`qwen2.5-coder:3b`) | 13 | 5 | 0 | 1 | 3 | `M3_topk_tamano_heap_fijo` | 5 / 0 / 1 |
+| **2** | `ollama` / `replay` (`qwen2.5-coder:3b`) | 29 | 6 | 0 | 0 | 3 | Ninguno (`[]`) | 3 / 1 / 0 |
 
 ### Detalle del Banco de 6 Mutantes
-| Mutante | Algoritmo | Tipo de error | Estado I1 -> I2 | Validador / Caso detector en I2 |
+| Mutante | Algoritmo | Tipo de error | Estado I1 -> I2 | Validador / Caso detector principal |
 | :--- | :--- | :--- | :---: | :--- |
 | `M1_heapsort_frontera_bucle` | `heapsort` | Sutil de frontera (`range(..., 1, -1)`) | VP -> VP | `ValidadorOrdenYMulticonjunto` (`I1_ordenado_3_heap`) |
-| `M2_heapsort_comparacion_hijo_derecho` | `heapsort` | Sutil de condicion (`indice_actual` vs `indice_mayor`) | **FN -> VP** | `ValidadorOrdenYMulticonjunto` (`I2_heap_izq_mayor_der`: `[1, 30, 20, 5, 4, 2, 1]`) |
+| `M2_heapsort_comparacion_hijo_derecho` | `heapsort` | Sutil de condicion (`indice_actual` vs `indice_mayor`) | VP -> VP | `ValidadorOrdenYMulticonjunto` (`LLM_I1_heap_3`: `[5, 3, 8, 1, 2]` en I1; `I2_heap_izq_mayor_der` en I2) |
 | `M3_topk_tamano_heap_fijo` | `top_k` | Sutil de indice (`tamano_arreglo` fijo) | **FN -> VP** | `ValidadorHeapYTopK` (`I2_topk_corte_multiple`, `k=4`) |
 | `M4_quicksort_particion_frontera_estricta` | `quicksort` | Sutil de condicion de bucle (`<` vs `<=`) | VP -> VP | `ValidadorOrdenYMulticonjunto` (`I1_ordenado_3_qs`) |
 | `M5_quicksort_avance_zona_derecha` | `quicksort` | Sutil de puntero (salta evaluacion tras swap) | VP -> VP | `ValidadorOrdenYMulticonjunto` (`I1_ordenado_3_qs`) |
@@ -82,11 +82,11 @@ Equivalente paso a paso:
 ### Hallazgos Medidos Destacados (Mediana ± IQR en ms)
 | Familia | Tamano (`n`) | `heapsort` (ms) | `quicksort_3v` (ms) | `quicksort_lomuto` (ms) | `top_k_10` (ms) | `sorted_timsort` (ms) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| `aleatoria_uniforme` | 5000 | 42.5308 (IQR 18.7153) | 36.0827 (IQR 7.8710) | 19.3108 (IQR 1.5303) | — | 0.8237 (IQR 0.2205) |
-| `ordenada_ascendente` | 1500 / 5000 | 39.1358 (n=5000) | 30.6727 (n=5000) | **371.1045 (n=1500)** | — | 0.1031 (n=5000) |
-| `ordenada_inversa` | 1500 / 5000 | 34.1566 (n=5000) | 39.1771 (n=5000) | **287.5727 (n=1500)** | — | 0.0936 (n=5000) |
-| `inundacion_repetidos` | 1500 / 5000 | 28.4411 (n=5000) | **2.5621 (n=5000)** | **150.0480 (n=1500)** | — | 0.4116 (n=5000) |
-| `rafaga_sidor` | 5000 | 96.5999 (IQR 13.7606) | 63.4389 (IQR 5.8239) | — | **9.5443 (IQR 0.7098)** | 3.5650 (IQR 0.1937) |
+| `aleatoria_uniforme` | 5000 | 23.3415 (IQR 3.3250) | 14.7944 (IQR 7.8985) | 6.6644 (IQR 1.2613) | — | 0.5123 (IQR 0.0300) |
+| `ordenada_ascendente` | 1500 / 5000 | 14.8278 (n=5000) | 15.4399 (n=5000) | **118.0958 (n=1500)** | — | 0.0639 (n=5000) |
+| `ordenada_inversa` | 1500 / 5000 | 12.5780 (n=5000) | 14.2131 (n=5000) | **118.5233 (n=1500)** | — | 0.0526 (n=5000) |
+| `inundacion_repetidos` | 1500 / 5000 | 10.2253 (n=5000) | **1.4584 (n=5000)** | **53.4840 (n=1500)** | — | 0.3471 (n=5000) |
+| `rafaga_sidor` | 5000 | 30.0773 (IQR 1.9989) | 21.5491 (IQR 0.6917) | — | **3.3700 (IQR 0.2406)** | 1.8268 (IQR 0.3989) |
 
 ---
 
