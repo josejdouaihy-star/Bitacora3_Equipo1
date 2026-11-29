@@ -7,13 +7,7 @@
 
 ---
 
-## Objetivo del Proyecto
-
-Implementar un **Agente de Auditoria Algoritmica** sobre el caso de estudio del Centro de Computo de **SIDOR** (Bitacora 2 · Parte 1), evaluando algoritmos de ordenamiento y extraccion de prioridades bajo el principio rector:
-
-> *La IA puede ampliar el espacio de busqueda; la demostracion, el certificado, la evaluacion reproducible y el juicio del investigador determinan que resultado se acepta. Una afirmacion del agente no es evidencia por si misma: debe superar una verificacion independiente.*
-
-### Alcance del Nucleo Auditado
+## Alcance del Nucleo Auditado
 - **Nucleo de auditoria profunda:**
   - `heapsort` (`max_heapify` iterativo, `build_max_heap` en `O(n)`) y `top_k` (`Theta(n + k log n)`) para el Tablero Gerencial (`S1`).
   - `quicksort` aleatorizado con particion ternaria de Dijkstra (`particionar_3v`) y acotamiento de pila a `O(log n)` para el Reporte de Turno (`S2`).
