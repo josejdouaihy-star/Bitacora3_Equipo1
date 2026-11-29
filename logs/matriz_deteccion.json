@@ -570,5 +570,92 @@
         }
       ]
     }
-  ]
+  ],
+  "salidas_sidor": {
+    "total_eventos": 120,
+    "top_10": [
+      {
+        "identificador": 61,
+        "marca_tiempo": 1763000145,
+        "origen": "enlace_planta",
+        "criticidad": 960
+      },
+      {
+        "identificador": 1,
+        "marca_tiempo": 1763000140,
+        "origen": "alto_horno",
+        "criticidad": 940
+      },
+      {
+        "identificador": 8,
+        "marca_tiempo": 1763000141,
+        "origen": "alto_horno",
+        "criticidad": 940
+      },
+      {
+        "identificador": 15,
+        "marca_tiempo": 1763000142,
+        "origen": "alto_horno",
+        "criticidad": 940
+      },
+      {
+        "identificador": 22,
+        "marca_tiempo": 1763000143,
+        "origen": "alto_horno",
+        "criticidad": 940
+      },
+      {
+        "identificador": 29,
+        "marca_tiempo": 1763000144,
+        "origen": "alto_horno",
+        "criticidad": 940
+      },
+      {
+        "identificador": 99,
+        "marca_tiempo": 1763000020,
+        "origen": "laminador",
+        "criticidad": 880
+      },
+      {
+        "identificador": 50,
+        "marca_tiempo": 1763000013,
+        "origen": "laminador",
+        "criticidad": 780
+      },
+      {
+        "identificador": 67,
+        "marca_tiempo": 1763000013,
+        "origen": "alto_horno",
+        "criticidad": 780
+      },
+      {
+        "identificador": 104,
+        "marca_tiempo": 1763000022,
+        "origen": "laminador",
+        "criticidad": 780
+      }
+    ],
+    "coincidencia_heapsort_quicksort": true,
+    "evento_mas_critico": {
+      "identificador": 61,
+      "marca_tiempo": 1763000145,
+      "origen": "enlace_planta",
+      "criticidad": 960
+    },
+    "evento_menos_critico": {
+      "identificador": 112,
+      "marca_tiempo": 1763000024,
+      "origen": "enlace_planta",
+      "criticidad": 20
+    },
+    "bandas": {
+      "criticos": 10,
+      "advertencias": 32,
+      "informativos": 78
+    },
+    "tiempo_s1_ms": 0.109,
+    "tiempo_s2_heapsort_ms": 0.3368,
+    "tiempo_s2_quicksort_ms": 0.2588,
+    "ruta_csv_turno": "logs/reporte_turno_sidor.csv"
+  }
 }

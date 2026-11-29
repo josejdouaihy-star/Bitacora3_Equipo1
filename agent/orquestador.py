@@ -1,4 +1,5 @@
 import argparse
+import csv
 import ctypes
 import sys
 import textwrap
@@ -82,6 +83,7 @@ class OrquestadorAuditoria:
         mutantes_no_detectados = []
         motivo_parada = "max_iteraciones_alcanzado"
         casos_acumulados = []
+        salidas_sidor = {}
 
         for numero_iteracion in range(1, max_iteraciones + 1):
             propuesta = self.generador.generar_propuesta(
@@ -114,6 +116,17 @@ class OrquestadorAuditoria:
                         "validador": evaluacion["validador"],
                     }
                     resultados_por_objetivo[objetivo_actual].append(evaluacion_registrada)
+                    if (
+                        caso_actual.usar_eventos_sidor
+                        and objetivo_actual in ("top_k", "heapsort", "quicksort")
+                        and evaluacion["paso"]
+                    ):
+                        salidas_sidor[objetivo_actual] = {
+                            "salida": ejecucion.salida,
+                            "tiempo_ms": ejecucion.tiempo_ms,
+                            "validador": evaluacion["validador"],
+                            "certificado": evaluacion.get("certificado", {}),
+                        }
                     self.registro.registrar_evento(
                         iteracion=numero_iteracion,
                         semilla=self.semilla,
@@ -221,14 +234,63 @@ class OrquestadorAuditoria:
                 )
                 break
 
+        resumen_sidor = self.construir_y_exportar_sidor(salidas_sidor)
         salida_consolidada = {
             "semilla": self.semilla,
             "criterio_parada": motivo_parada,
             "iteraciones_ejecutadas": len(resumenes_iteraciones),
             "iteraciones": resumenes_iteraciones,
+            "salidas_sidor": resumen_sidor,
         }
         self.registro.guardar_matriz_deteccion(salida_consolidada)
         return salida_consolidada
+
+    def construir_y_exportar_sidor(self, salidas_sidor):
+        if not all(clave in salidas_sidor for clave in ("top_k", "heapsort", "quicksort")):
+            return {}
+
+        lista_top_10 = salidas_sidor["top_k"]["salida"]
+        lista_s2_heap = salidas_sidor["heapsort"]["salida"]
+        lista_s2_qs = salidas_sidor["quicksort"]["salida"]
+
+        criticos = sum(1 for evento in lista_s2_heap if evento["criticidad"] >= 700)
+        advertencias = sum(1 for evento in lista_s2_heap if 300 <= evento["criticidad"] < 700)
+        informativos = sum(1 for evento in lista_s2_heap if evento["criticidad"] < 300)
+
+        ruta_csv = self.registro.directorio_logs / "reporte_turno_sidor.csv"
+        with ruta_csv.open("w", newline="", encoding="utf-8") as archivo_csv:
+            escritor = csv.DictWriter(
+                archivo_csv,
+                fieldnames=["posicion", "identificador", "criticidad", "origen", "marca_tiempo"],
+            )
+            escritor.writeheader()
+            for posicion, evento in enumerate(lista_s2_heap, start=1):
+                escritor.writerow(
+                    {
+                        "posicion": posicion,
+                        "identificador": evento["identificador"],
+                        "criticidad": evento["criticidad"],
+                        "origen": evento["origen"],
+                        "marca_tiempo": evento["marca_tiempo"],
+                    }
+                )
+
+        return {
+            "total_eventos": len(lista_s2_heap),
+            "top_10": lista_top_10,
+            "coincidencia_heapsort_quicksort": lista_s2_heap == lista_s2_qs,
+            "evento_mas_critico": lista_s2_heap[0] if lista_s2_heap else None,
+            "evento_menos_critico": lista_s2_heap[-1] if lista_s2_heap else None,
+            "bandas": {
+                "criticos": criticos,
+                "advertencias": advertencias,
+                "informativos": informativos,
+            },
+            "tiempo_s1_ms": salidas_sidor["top_k"]["tiempo_ms"],
+            "tiempo_s2_heapsort_ms": salidas_sidor["heapsort"]["tiempo_ms"],
+            "tiempo_s2_quicksort_ms": salidas_sidor["quicksort"]["tiempo_ms"],
+            "ruta_csv_turno": "logs/reporte_turno_sidor.csv",
+        }
 
 
 def imprimir_bloque_objetivos(filas_matriz, usar_color):
@@ -335,6 +397,47 @@ def imprimir_bloque_hipotesis(lista_hipotesis, usar_color):
             )
 
 
+def imprimir_bloque_sidor(resumen_sidor, usar_color):
+    if not resumen_sidor:
+        return
+
+    print("")
+    sello_s1 = colorear("[CERTIFICADO O(n): OK]", CODIGO_VERDE, usar_color)
+    print(f"{colorear('  S1. TABLERO DEL OPERADOR SIDOR (Top-10 Critico)', f'{CODIGO_CIAN}{CODIGO_NEGRITA}', usar_color)}  {sello_s1}")
+    print(f"      {'Pos':>3} | {'ID':>5} | {'Crit':>4} | {'Origen':<14} | {'Timestamp':>10}")
+    print(f"      {'-' * 3}-+-{'-' * 5}-+-{'-' * 4}-+-{'-' * 14}-+-{'-' * 10}")
+    for posicion, evento in enumerate(resumen_sidor.get("top_10", []), start=1):
+        print(
+            f"      {posicion:>3} | {evento['identificador']:>5} | "
+            f"{evento['criticidad']:>4} | {evento['origen']:<14} | "
+            f"{evento['marca_tiempo']:>10}"
+        )
+
+    print("")
+    sello_s2 = colorear("[ORDEN Y MULTICONJUNTO: OK]", CODIGO_VERDE, usar_color)
+    total_eventos = resumen_sidor["total_eventos"]
+    print(f"{colorear(f'  S2. REPORTE DE CIERRE DE TURNO ({total_eventos} alertas)', f'{CODIGO_CIAN}{CODIGO_NEGRITA}', usar_color)}  {sello_s2}")
+    coincide = "SI (identicos)" if resumen_sidor["coincidencia_heapsort_quicksort"] else "NO"
+    bandas = resumen_sidor["bandas"]
+    mayor = resumen_sidor["evento_mas_critico"]
+    menor = resumen_sidor["evento_menos_critico"]
+    print(f"      Heapsort == Quicksort 3v : {coincide}")
+    print(
+        f"      Bandas de criticidad     : Criticos={bandas['criticos']} | "
+        f"Adv={bandas['advertencias']} | Info={bandas['informativos']}"
+    )
+    if mayor and menor:
+        print(
+            f"      Primera alerta (max)     : ID {mayor['identificador']} | "
+            f"c={mayor['criticidad']} | {mayor['origen']}"
+        )
+        print(
+            f"      Ultima alerta  (min)     : ID {menor['identificador']} | "
+            f"c={menor['criticidad']} | {menor['origen']}"
+        )
+    print(f"      Exportado completo       : {resumen_sidor['ruta_csv_turno']}")
+
+
 def imprimir_resumen_consola(salida_consolidada, usar_color=False):
     borde_doble = "=" * ANCHO_CONSOLA
     borde_simple = "-" * ANCHO_CONSOLA
@@ -384,6 +487,8 @@ def imprimir_resumen_consola(salida_consolidada, usar_color=False):
             for mutante_pendiente in resumen["mutantes_no_detectados"]:
                 print(colorear(f"       - {mutante_pendiente}", CODIGO_AMARILLO, usar_color))
 
+    imprimir_bloque_sidor(salida_consolidada.get("salidas_sidor", {}), usar_color)
+
     print("")
     print(colorear(borde_doble, CODIGO_VERDE, usar_color))
     imprimir_linea_envuelta(
@@ -396,6 +501,7 @@ def imprimir_resumen_consola(salida_consolidada, usar_color=False):
     print("    - logs/auditoria.jsonl")
     print("    - logs/matriz_deteccion.json")
     print("    - logs/registro_ia.md")
+    print("    - logs/reporte_turno_sidor.csv")
     print(colorear(borde_doble, CODIGO_VERDE, usar_color))
 
 
