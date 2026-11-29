@@ -44,19 +44,17 @@ Implementar un **Agente de Auditoria Algoritmica** sobre el caso de estudio del 
 ## Instalacion y Comando Unico (Desde Clon Limpio)
 
 ### Requisitos previos
-- Python 3.12+
-- *(Opcional para modo LLM en vivo)* Ollama local con `qwen2.5-coder:3b` (`ollama pull qwen2.5-coder:3b`). Si Ollama no esta activo, `--modo auto` usa automaticamente `--modo replay` determinista con las respuestas reales registradas.
+- Python 3.12+ (en `PATH`). **Importante:** no copiar la carpeta `.venv` entre computadoras; los scripts crean `.venv` automaticamente con el Python local de cada equipo.
+- *(Opcional para modo LLM en vivo)* Ollama local con `qwen2.5-coder:3b` (`ollama pull qwen2.5-coder:3b`). El comando unico usa `--modo replay` por defecto para correr 100% reproducible sin depender de Ollama ni internet.
 
-### Instalacion
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-```
-
-### Comando unico para reproducir pruebas, agente y experimentos
-- **Windows PowerShell:**
+### Comando unico desde clon limpio (crea `.venv`, instala dependencias, prueba, ejecuta agente y grafica)
+- **Windows (sin bloqueo de politicas de PowerShell — Recomendado):**
   ```powershell
-  .\run_all.ps1
+  .\run_all.bat
+  ```
+  *(O directamente en PowerShell con bypass de politica de ejecucion)*:
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File .\run_all.ps1
   ```
 - **Bash / Git Bash / Linux:**
   ```bash
@@ -66,6 +64,12 @@ python -m venv .venv
   ```bash
   make all
   ```
+
+### Instalacion manual (si deseas correr comandos sueltos)
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
 
 ### Comandos individuales utiles
 ```powershell

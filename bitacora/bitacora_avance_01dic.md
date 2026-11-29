@@ -8,7 +8,7 @@
   - Contraste experimental: `quicksort_lomuto` en `algorithms/quicksort_lomuto.py`.
   - Dominio: `EventoSidor` con clave `(criticidad, -marca_tiempo, -identificador)` en `algorithms/eventos_sidor.py`.
 - **Repositorio / etiqueta objetivo:** `d:\analisis de algoritmo trimestre 1\agente` · rama `main` · etiqueta `v0.1-parte1`.
-- **Python y dependencias fijadas (`requirements.txt`):** Python `3.12.16 (CPython)`, `pytest==9.2.0`, `hypothesis==6.170.24`, `matplotlib==3.11.2`, `numpy==2.5.5`.
+- **Python y dependencias fijadas (`requirements.txt`):** Python `3.12.16 (CPython)`, `pytest==9.2.0`, `hypothesis==6.150.3` (Python puro `py3-none-any`), `matplotlib==3.11.2`, `numpy==2.5.5`.
 - **Sistema Operativo y Hardware:** Windows 11 (AMD64), CPU `Intel64 Family 6 Model 186 Stepping 2, GenuineIntel` (13th Gen Intel Core i5-13420H), GPU NVIDIA GeForce RTX 3050 6GB Laptop GPU, Ollama `0.40.19` con `qwen2.5-coder:3b`.
 - **Semillas fijadas:** `2026` (pruebas, experimentos, generador SIDOR y Quicksort; Ollama `seed=2027` en Iteracion 1 y `2028` en Iteracion 2).
 
@@ -23,8 +23,9 @@
 
 ## 3. Comandos Exactos de Reproduccion
 ```powershell
-.\run_all.ps1
+.\run_all.bat
 ```
+*(Equivalente en PowerShell sin politica restrictiva: `powershell -ExecutionPolicy Bypass -File .\run_all.ps1`)*
 Equivalente paso a paso:
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -v

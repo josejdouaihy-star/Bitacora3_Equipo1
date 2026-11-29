@@ -8,5 +8,7 @@ __pycache__/
 *.log
 temp/
 tmp/
-Proyecto_Integrador_Agente_Auditoria_Guia_Corregida.pdf
+*.rar
+*.zip
+~$*
 Proyecto_Integrador_Agente_Auditoria_Guia_Corregida.pdf

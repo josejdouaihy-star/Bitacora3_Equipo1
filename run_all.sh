@@ -6,7 +6,18 @@ if [ -x ".venv/Scripts/python.exe" ]; then
 elif [ -x ".venv/bin/python" ]; then
   PY_BIN=".venv/bin/python"
 else
-  PY_BIN="python"
+  echo "=== [0/3] Creando entorno virtual .venv e instalando dependencias ==="
+  python -m venv .venv || python3 -m venv .venv
+  if [ -x ".venv/Scripts/python.exe" ]; then
+    PY_BIN=".venv/Scripts/python.exe"
+  else
+    PY_BIN=".venv/bin/python"
+  fi
+  "$PY_BIN" -m pip install -r requirements.txt
+fi
+
+if ! "$PY_BIN" -c "import pytest, hypothesis, matplotlib, numpy" 2>/dev/null; then
+  "$PY_BIN" -m pip install --force-reinstall -r requirements.txt
 fi
 
 echo "=== [1/3] Ejecutando suite pytest, Hypothesis, negativas y diferenciales ==="
