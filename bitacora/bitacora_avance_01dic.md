@@ -7,7 +7,7 @@
   - Nucleo profundo: `heapsort` (`max_heapify` iterativo + `build_max_heap`), `top_k` (`Theta(n + k log n)`) en `algorithms/heapsort.py`; `quicksort` aleatorizado con particion ternaria de 3 vias (`particionar_3v`) en `algorithms/quicksort.py`.
   - Contraste experimental: `quicksort_lomuto` en `algorithms/quicksort_lomuto.py`.
   - Dominio: `EventoSidor` con clave `(criticidad, -marca_tiempo, -identificador)` en `algorithms/eventos_sidor.py`.
-- **Repositorio / etiqueta objetivo:** `d:\analisis de algoritmo trimestre 1\agente` · rama `main` · etiqueta `v0.1-parte1`.
+- **Repositorio / etiqueta objetivo:** `https://github.com/josejdouaihy-star/Bitacora3_Equipo1` · rama `main` · etiqueta `v0.1-parte1`.
 - **Python y dependencias fijadas (`requirements.txt`):** Python `3.12.16 (CPython)`, `pytest==9.2.0`, `hypothesis==6.150.3` (Python puro `py3-none-any`), `matplotlib==3.11.2`, `numpy==2.5.5`.
 - **Sistema Operativo y Hardware:** Windows 11 (AMD64), CPU `Intel64 Family 6 Model 186 Stepping 2, GenuineIntel` (13th Gen Intel Core i5-13420H), GPU NVIDIA GeForce RTX 3050 6GB Laptop GPU, Ollama `0.40.19` con `qwen2.5-coder:3b`.
 - **Semillas fijadas:** `2026` (pruebas, experimentos, generador SIDOR y Quicksort; Ollama `seed=2027` en Iteracion 1 y `2028` en Iteracion 2).
@@ -16,7 +16,7 @@
 
 ## 2. Hipotesis Formuladas
 1. **H1 (Correccion estructural del nucleo):** `heapsort` y `quicksort` preservan el multiconjunto original y el orden total para la clave SIDOR, y `top_k` cumple el certificado lineal de corte (`maximo excluido <= minimo incluido`).
-2. **H2 (Deteccion iterativa de mutantes sutiles):** Casos simples iniciales (`top_k` con `k=1`, ordenado pequeno) dejan escapar al menos un mutante sutil (`M3_topk_tamano_heap_fijo` en Iteracion 1, mientras `M2` ya cae por la lista `[5, 3, 8, 1, 2]` propuesta por el LLM), por lo que una segunda iteracion con casos adversos dirigidos reducira `FN` de `1` a `0`.
+2. **H2 (Deteccion iterativa de mutantes sutiles):** Los casos base de la iteracion 1 (vacio, unitario, secuencia ordenada pequena y `k=1`) mas los casos que propone el LLM no bastan para cazar todos los mutantes sutiles; en particular el limite de heap en extraccion parcial (`M3`, `top_k`). Una segunda iteracion con casos adversos dirigidos reducira `FN` de `> 0` a `0`.
 3. **H3 (Contraste experimental — Localidad, peor caso y duplicados):** En `inundacion_repetidos`, `quicksort_3v` exhibe crecimiento lineal `Theta(n)` frente a `heapsort`, mientras `quicksort_lomuto` se degrada cuadraticamente `O(n^2)` en listas ordenadas e inversas; `top_k_10` supera en velocidad al ordenamiento completo en `rafaga_sidor`.
 
 ---
@@ -77,15 +77,16 @@ Equivalente paso a paso:
 - **Familias:** `aleatoria_uniforme`, `ordenada_ascendente`, `ordenada_inversa`, `inundacion_repetidos`, `rafaga_sidor`.
 - **Tamanos:** `[500, 1000, 2500, 5000]` (para `quicksort_lomuto` en familias cuadraticas se acota a `[250, 500, 1000, 1500]` por seguridad de pila y tiempo).
 - **Repeticiones:** `7` por configuracion (`gc.collect()` + `gc.disable()` + `time.perf_counter()`).
+- **Ambiente de la medicion vigente** (`experiments/resumen_experimentos.json`): Windows 11 (AMD64), procesador `Intel64 Family 6 Model 186 Stepping 2` (Intel Core i5-13420H), CPython `3.12.16`, `numpy 2.5.5`, `matplotlib 3.11.2`.
 - **Datos crudos:** `experiments/datos_crudos.csv`, resumen en `experiments/resumen_experimentos.json` y grafica en `experiments/graficas/comparativa_familias.png`.
 
 ### Hallazgos Medidos Destacados (Mediana ± IQR en ms)
 | Familia | Tamano (`n`) | `heapsort` (ms) | `quicksort_3v` (ms) | `quicksort_lomuto` (ms) | `top_k_10` (ms) | `sorted_timsort` (ms) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | `aleatoria_uniforme` | 5000 | 23.3415 (IQR 3.3250) | 14.7944 (IQR 7.8985) | 6.6644 (IQR 1.2613) | — | 0.5123 (IQR 0.0300) |
-| `ordenada_ascendente` | 1500 / 5000 | 14.8278 (n=5000) | 15.4399 (n=5000) | **118.0958 (n=1500)** | — | 0.0639 (n=5000) |
-| `ordenada_inversa` | 1500 / 5000 | 12.5780 (n=5000) | 14.2131 (n=5000) | **118.5233 (n=1500)** | — | 0.0526 (n=5000) |
-| `inundacion_repetidos` | 1500 / 5000 | 10.2253 (n=5000) | **1.4584 (n=5000)** | **53.4840 (n=1500)** | — | 0.3471 (n=5000) |
+| `ordenada_ascendente` | 1500 / 5000 | 14.8278 (IQR 1.3775) | 15.4399 (IQR 1.4547) | **118.0958 (n=1500, IQR 2.0823)** | — | 0.0639 (IQR 0.0168) |
+| `ordenada_inversa` | 1500 / 5000 | 12.5780 (IQR 2.5510) | 14.2131 (IQR 0.7332) | **118.5233 (n=1500, IQR 15.4414)** | — | 0.0526 (IQR 0.0103) |
+| `inundacion_repetidos` | 1500 / 5000 | 10.2253 (IQR 1.1565) | **1.4584 (IQR 0.0877)** | **53.4840 (n=1500, IQR 11.8963)** | — | 0.3471 (IQR 0.2814) |
 | `rafaga_sidor` | 5000 | 30.0773 (IQR 1.9989) | 21.5491 (IQR 0.6917) | — | **3.3700 (IQR 0.2406)** | 1.8268 (IQR 0.3989) |
 
 ---
@@ -100,4 +101,5 @@ Equivalente paso a paso:
 - **Decisiones humanas y justificacion:**
   1. Mantener el nucleo `heapsort`, `top_k` y `quicksort` 3 vias alineado con la Bitacora 2 y usar `quicksort_lomuto` solo como control experimental de peor caso.
   2. Exigir validadores independientes sin `sorted()` en `ValidadorOrdenYMulticonjunto`, `ValidadorHeapYTopK` y `ValidadorParticionTernaria` para evitar validacion circular.
-  3. Configurar el comando unico por defecto con `--modo replay` para garantizar reproducibilidad inmediata desde clon limpio sin depender de que el evaluador tenga Ollama instalado o GPU libre.
+  3. Revisar y eliminar el filtro que descartaba listas desordenadas del LLM en la iteracion 1 (`agent/generador.py`, 29 de noviembre), permitiendo que la propuesta `[5, 3, 8, 1, 2]` aporte una deteccion real sobre `M2` desde la primera iteracion y dejando solo a `M3` como falso negativo natural para la iteracion 2.
+  4. Configurar el comando unico por defecto con `--modo replay` para garantizar reproducibilidad inmediata desde clon limpio sin depender de que el evaluador tenga Ollama instalado o GPU libre.
