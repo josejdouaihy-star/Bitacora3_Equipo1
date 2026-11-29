@@ -653,9 +653,9 @@
       "advertencias": 32,
       "informativos": 78
     },
-    "tiempo_s1_ms": 0.109,
-    "tiempo_s2_heapsort_ms": 0.3368,
-    "tiempo_s2_quicksort_ms": 0.2588,
+    "tiempo_s1_ms": 0.0899,
+    "tiempo_s2_heapsort_ms": 0.3179,
+    "tiempo_s2_quicksort_ms": 0.2615,
     "ruta_csv_turno": "logs/reporte_turno_sidor.csv"
   }
 }
