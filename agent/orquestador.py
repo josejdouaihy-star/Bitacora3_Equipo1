@@ -188,30 +188,90 @@ class OrquestadorAuditoria:
         return salida_consolidada
 
 
+def imprimir_bloque_objetivos(filas_matriz):
+    filas_correctas = [fila for fila in filas_matriz if not fila["es_mutante"]]
+    filas_mutantes = [fila for fila in filas_matriz if fila["es_mutante"]]
+
+    print("  [1] Algoritmos correctos (nucleo auditado):")
+    for fila in filas_correctas:
+        estado = "OK (VN)" if fila["clasificacion"] == "VN" else "FALLO (FP)"
+        aprobados = fila["casos_evaluados"] - fila["casos_fallidos"]
+        print(
+            f"      - {fila['objetivo']:<10} -> {estado} | "
+            f"{aprobados}/{fila['casos_evaluados']} casos aprobados"
+        )
+
+    print("  [2] Banco de mutantes (errores sembrados):")
+    for fila in filas_mutantes:
+        if fila["clasificacion"] == "VP":
+            fallo = fila["primer_fallo"]
+            print(
+                f"      - {fila['objetivo']} -> [DETECTADO - VP] "
+                f"en caso '{fallo['caso_id']}' ({fallo['familia']}) "
+                f"por {fallo['validador']}: {fallo['motivo']}"
+            )
+            continue
+        print(
+            f"      - {fila['objetivo']} -> [ESCAPO - FN] "
+            f"sobrevivio {fila['casos_evaluados']} casos iniciales"
+        )
+
+
+def imprimir_bloque_hipotesis(lista_hipotesis):
+    print("  [3] Hipotesis del Generador / LLM evaluadas:")
+    for hipotesis in lista_hipotesis:
+        veredicto = hipotesis["veredicto"]
+        print(
+            f"      - [{veredicto}] {hipotesis['identificador']} "
+            f"({hipotesis['algoritmo']}.{hipotesis['propiedad']}): "
+            f"LLM afirmo={hipotesis['valor_esperado']} | "
+            f"Evaluador={hipotesis['valor_observado']}"
+        )
+        print(f"        Justificacion LLM : {hipotesis['justificacion']}")
+        print(f"        Dictamen Evaluador: {hipotesis['motivo']}")
+        evidencia = hipotesis.get("evidencia", {})
+        if veredicto == "RECHAZADA" and "entrada_pares" in evidencia:
+            print(f"        Contraejemplo entrada: {evidencia['entrada_pares']}")
+            print(f"        Contraejemplo salida : {evidencia['salida_pares']}")
+            print(
+                f"        Indices desordenados : clave 2 -> {evidencia.get('indices_clave_2')}"
+            )
+
+
 def imprimir_resumen_consola(salida_consolidada):
-    print("=" * 78)
+    print("=" * 84)
     print("AGENTE DE AUDITORIA ALGORITMICA - EQUIPO 1 (SIDOR)")
-    print("=" * 78)
+    print("=" * 84)
     for entrada_iteracion in salida_consolidada["iteraciones"]:
         resumen = entrada_iteracion["resumen"]
         print(
-            f"Iteracion {resumen['iteracion']} | Modo: {resumen['modo_generador']} "
-            f"({resumen['modelo_llm']}) | Casos: {resumen['total_casos']}"
+            f"\n>>> ITERACION {resumen['iteracion']} | "
+            f"Generador: {resumen['modo_generador']} ({resumen['modelo_llm']}) | "
+            f"Casos acumulados: {resumen['total_casos']}"
         )
+        print("-" * 84)
+        imprimir_bloque_objetivos(entrada_iteracion["matriz"])
+        imprimir_bloque_hipotesis(entrada_iteracion["hipotesis"])
         print(
-            f"  Matriz -> VP={resumen['VP']}, FP={resumen['FP']}, "
-            f"FN={resumen['FN']}, VN={resumen['VN']}"
-        )
-        print(
-            f"  Hipotesis -> Aceptadas={resumen['afirmaciones_aceptadas']}, "
+            f"  [4] Matriz iteracion {resumen['iteracion']} -> "
+            f"VP={resumen['VP']}, FP={resumen['FP']}, "
+            f"FN={resumen['FN']}, VN={resumen['VN']} | "
+            f"Hipotesis: Aceptadas={resumen['afirmaciones_aceptadas']}, "
             f"Rechazadas={resumen['afirmaciones_rechazadas']}, "
             f"SinEvidencia={resumen['afirmaciones_sin_evidencia']}"
         )
         if resumen["mutantes_no_detectados"]:
-            print(f"  Mutantes sin detectar (FN): {resumen['mutantes_no_detectados']}")
-    print("-" * 78)
-    print(f"Parada: {salida_consolidada['criterio_parada']}")
-    print("=" * 78)
+            print(
+                "  Accion: CORREGIR -> realimentando FN a la siguiente iteracion: "
+                f"{resumen['mutantes_no_detectados']}"
+            )
+    print("\n" + "=" * 84)
+    print(f"PARADA: {salida_consolidada['criterio_parada']}")
+    print("Evidencias guardadas en:")
+    print("  - logs/auditoria.jsonl")
+    print("  - logs/matriz_deteccion.json")
+    print("  - logs/registro_ia.md")
+    print("=" * 84)
 
 
 def main():
