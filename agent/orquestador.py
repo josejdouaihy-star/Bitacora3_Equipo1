@@ -1,5 +1,7 @@
 import argparse
+import ctypes
 import sys
+import textwrap
 
 from agent.ejecutor import EjecutorAislado
 from agent.evaluador import EvaluadorDeterminista
@@ -7,6 +9,47 @@ from agent.generador import GeneradorAuditoria
 from agent.modelos import ResumenIteracion
 from agent.registro import RegistroAuditoria
 from mutants.banco_mutantes import CATALOGO_MUTANTES
+
+ANCHO_CONSOLA = 78
+CODIGO_CIAN = "\033[96m"
+CODIGO_VERDE = "\033[92m"
+CODIGO_AMARILLO = "\033[93m"
+CODIGO_ROJO = "\033[91m"
+CODIGO_TENUE = "\033[90m"
+CODIGO_NEGRITA = "\033[1m"
+CODIGO_RESET = "\033[0m"
+
+
+def habilitar_color_ansi(sin_color):
+    if sin_color or not sys.stdout.isatty():
+        return False
+    if sys.platform != "win32":
+        return True
+    try:
+        kernel32 = ctypes.windll.kernel32
+        manejador_stdout = kernel32.GetStdHandle(-11)
+        modo_actual = ctypes.c_uint32()
+        if kernel32.GetConsoleMode(manejador_stdout, ctypes.byref(modo_actual)) == 0:
+            return False
+        return kernel32.SetConsoleMode(manejador_stdout, modo_actual.value | 0x0004) != 0
+    except Exception:
+        return False
+
+
+def colorear(texto, codigo_ansi, usar_color):
+    if not usar_color:
+        return texto
+    return f"{codigo_ansi}{texto}{CODIGO_RESET}"
+
+
+def imprimir_linea_envuelta(prefijo, texto, ancho_maximo=ANCHO_CONSOLA, usar_color=False, codigo_ansi=""):
+    ancho_disponible = max(24, ancho_maximo - len(prefijo))
+    segmentos = textwrap.wrap(str(texto), width=ancho_disponible) or [""]
+    sangria = " " * len(prefijo)
+    for indice_seg, segmento in enumerate(segmentos):
+        etiqueta_actual = prefijo if indice_seg == 0 else sangria
+        contenido = colorear(segmento, codigo_ansi, usar_color) if codigo_ansi else segmento
+        print(f"{etiqueta_actual}{contenido}")
 
 
 class OrquestadorAuditoria:
@@ -188,90 +231,172 @@ class OrquestadorAuditoria:
         return salida_consolidada
 
 
-def imprimir_bloque_objetivos(filas_matriz):
+def imprimir_bloque_objetivos(filas_matriz, usar_color):
     filas_correctas = [fila for fila in filas_matriz if not fila["es_mutante"]]
     filas_mutantes = [fila for fila in filas_matriz if fila["es_mutante"]]
 
-    print("  [1] Algoritmos correctos (nucleo auditado):")
+    print(colorear("  1. ALGORITMOS CORRECTOS", CODIGO_NEGRITA, usar_color))
+    print(f"     {'Algoritmo':<12} | {'Estado':<11} | Casos")
+    print(f"     {'-' * 12}-+-{'-' * 11}-+-{'-' * 18}")
     for fila in filas_correctas:
-        estado = "OK (VN)" if fila["clasificacion"] == "VN" else "FALLO (FP)"
+        es_vn = fila["clasificacion"] == "VN"
+        estado_texto = "OK (VN)" if es_vn else "FALLO (FP)"
+        estado_pintado = colorear(
+            f"{estado_texto:<11}",
+            CODIGO_VERDE if es_vn else CODIGO_ROJO,
+            usar_color,
+        )
         aprobados = fila["casos_evaluados"] - fila["casos_fallidos"]
         print(
-            f"      - {fila['objetivo']:<10} -> {estado} | "
-            f"{aprobados}/{fila['casos_evaluados']} casos aprobados"
+            f"     {fila['objetivo']:<12} | {estado_pintado} | "
+            f"{aprobados}/{fila['casos_evaluados']} aprobados"
         )
 
-    print("  [2] Banco de mutantes (errores sembrados):")
+    print("")
+    print(colorear("  2. BANCO DE MUTANTES", CODIGO_NEGRITA, usar_color))
     for fila in filas_mutantes:
         if fila["clasificacion"] == "VP":
             fallo = fila["primer_fallo"]
-            print(
-                f"      - {fila['objetivo']} -> [DETECTADO - VP] "
-                f"en caso '{fallo['caso_id']}' ({fallo['familia']}) "
-                f"por {fallo['validador']}: {fallo['motivo']}"
+            etiqueta_vp = colorear("[DETECTADO - VP]", CODIGO_VERDE, usar_color)
+            print(f"     {etiqueta_vp} {fila['objetivo']}")
+            imprimir_linea_envuelta(
+                "       Caso     : ",
+                f"{fallo['caso_id']} ({fallo['familia']})",
             )
+            imprimir_linea_envuelta("       Validador: ", fallo["validador"])
+            imprimir_linea_envuelta("       Motivo   : ", fallo["motivo"])
             continue
+
+        etiqueta_fn = colorear("[ESCAPO    - FN]", CODIGO_AMARILLO, usar_color)
+        cantidad_casos = fila["casos_evaluados"]
+        etiqueta_unidad = "caso inicial" if cantidad_casos == 1 else "casos iniciales"
+        print(f"     {etiqueta_fn} {fila['objetivo']}")
         print(
-            f"      - {fila['objetivo']} -> [ESCAPO - FN] "
-            f"sobrevivio {fila['casos_evaluados']} casos iniciales"
+            colorear(
+                f"       Sobrevivio {cantidad_casos} {etiqueta_unidad} sin fallo",
+                CODIGO_AMARILLO,
+                usar_color,
+            )
         )
 
 
-def imprimir_bloque_hipotesis(lista_hipotesis):
-    print("  [3] Hipotesis del Generador / LLM evaluadas:")
+def imprimir_bloque_hipotesis(lista_hipotesis, usar_color):
+    print("")
+    print(colorear("  3. HIPOTESIS DEL GENERADOR / LLM", CODIGO_NEGRITA, usar_color))
+    estilos_veredicto = {
+        "ACEPTADA": ("[ACEPTADA     ]", CODIGO_VERDE),
+        "RECHAZADA": ("[RECHAZADA    ]", f"{CODIGO_ROJO}{CODIGO_NEGRITA}"),
+        "SIN_EVIDENCIA": ("[SIN_EVIDENCIA]", CODIGO_AMARILLO),
+    }
+
     for hipotesis in lista_hipotesis:
         veredicto = hipotesis["veredicto"]
-        print(
-            f"      - [{veredicto}] {hipotesis['identificador']} "
-            f"({hipotesis['algoritmo']}.{hipotesis['propiedad']}): "
-            f"LLM afirmo={hipotesis['valor_esperado']} | "
-            f"Evaluador={hipotesis['valor_observado']}"
+        etiqueta_base, color_etiqueta = estilos_veredicto.get(
+            veredicto,
+            (f"[{veredicto:<13}]", CODIGO_TENUE),
         )
-        print(f"        Justificacion LLM : {hipotesis['justificacion']}")
-        print(f"        Dictamen Evaluador: {hipotesis['motivo']}")
+        etiqueta_pintada = colorear(etiqueta_base, color_etiqueta, usar_color)
+        encabezado_izq = f"     {etiqueta_pintada} {hipotesis['identificador']} | {hipotesis['algoritmo']}.{hipotesis['propiedad']}"
+        if veredicto == "ACEPTADA":
+            resumen_corto = f"(LLM={hipotesis['valor_esperado']}, Real={hipotesis['valor_observado']})"
+            longitud_sin_ansi = 21 + len(hipotesis["identificador"]) + 3 + len(hipotesis["algoritmo"]) + 1 + len(hipotesis["propiedad"]) + 1 + len(resumen_corto)
+            if longitud_sin_ansi <= ANCHO_CONSOLA:
+                print(f"{encabezado_izq} {colorear(resumen_corto, CODIGO_TENUE, usar_color)}")
+            else:
+                print(encabezado_izq)
+                print(f"       {colorear(resumen_corto, CODIGO_TENUE, usar_color)}")
+            continue
+
+        print(encabezado_izq)
+        imprimir_linea_envuelta(
+            "       LLM dijo : ",
+            f"{hipotesis['valor_esperado']} -> {hipotesis['justificacion']}",
+        )
+        imprimir_linea_envuelta("       Evaluador: ", hipotesis["motivo"])
         evidencia = hipotesis.get("evidencia", {})
         if veredicto == "RECHAZADA" and "entrada_pares" in evidencia:
-            print(f"        Contraejemplo entrada: {evidencia['entrada_pares']}")
-            print(f"        Contraejemplo salida : {evidencia['salida_pares']}")
-            print(
-                f"        Indices desordenados : clave 2 -> {evidencia.get('indices_clave_2')}"
+            imprimir_linea_envuelta(
+                "       Entrada  : ",
+                evidencia["entrada_pares"],
+                usar_color=usar_color,
+                codigo_ansi=CODIGO_ROJO,
+            )
+            imprimir_linea_envuelta(
+                "       Salida   : ",
+                evidencia["salida_pares"],
+                usar_color=usar_color,
+                codigo_ansi=CODIGO_ROJO,
+            )
+            imprimir_linea_envuelta(
+                "       Desorden : ",
+                f"clave 2 -> {evidencia.get('indices_clave_2')} (esperado [0, 2, 5])",
+                usar_color=usar_color,
+                codigo_ansi=CODIGO_ROJO,
             )
 
 
-def imprimir_resumen_consola(salida_consolidada):
-    print("=" * 84)
-    print("AGENTE DE AUDITORIA ALGORITMICA - EQUIPO 1 (SIDOR)")
-    print("=" * 84)
+def imprimir_resumen_consola(salida_consolidada, usar_color=False):
+    borde_doble = "=" * ANCHO_CONSOLA
+    borde_simple = "-" * ANCHO_CONSOLA
+    print(colorear(borde_doble, CODIGO_CIAN, usar_color))
+    print(
+        colorear(
+            f"  AGENTE DE AUDITORIA ALGORITMICA - EQUIPO 1 (SIDOR) | Semilla {salida_consolidada['semilla']}",
+            f"{CODIGO_CIAN}{CODIGO_NEGRITA}",
+            usar_color,
+        )
+    )
+    print(colorear(borde_doble, CODIGO_CIAN, usar_color))
+
     for entrada_iteracion in salida_consolidada["iteraciones"]:
         resumen = entrada_iteracion["resumen"]
-        print(
-            f"\n>>> ITERACION {resumen['iteracion']} | "
-            f"Generador: {resumen['modo_generador']} ({resumen['modelo_llm']}) | "
-            f"Casos acumulados: {resumen['total_casos']}"
+        titulo_iteracion = (
+            f"  ITERACION {resumen['iteracion']} | "
+            f"Modo: {resumen['modo_generador']} ({resumen['modelo_llm']}) | "
+            f"Casos: {resumen['total_casos']}"
         )
-        print("-" * 84)
-        imprimir_bloque_objetivos(entrada_iteracion["matriz"])
-        imprimir_bloque_hipotesis(entrada_iteracion["hipotesis"])
+        print("")
+        print(colorear(titulo_iteracion, f"{CODIGO_CIAN}{CODIGO_NEGRITA}", usar_color))
+        print(colorear(f"  {borde_simple[2:]}", CODIGO_TENUE, usar_color))
+
+        imprimir_bloque_objetivos(entrada_iteracion["matriz"], usar_color)
+        imprimir_bloque_hipotesis(entrada_iteracion["hipotesis"], usar_color)
+
+        print("")
+        print(colorear(f"  4. RESUMEN ITERACION {resumen['iteracion']}", CODIGO_NEGRITA, usar_color))
         print(
-            f"  [4] Matriz iteracion {resumen['iteracion']} -> "
-            f"VP={resumen['VP']}, FP={resumen['FP']}, "
-            f"FN={resumen['FN']}, VN={resumen['VN']} | "
-            f"Hipotesis: Aceptadas={resumen['afirmaciones_aceptadas']}, "
-            f"Rechazadas={resumen['afirmaciones_rechazadas']}, "
+            f"     Matriz    : VP={resumen['VP']}  FP={resumen['FP']}  "
+            f"FN={resumen['FN']}  VN={resumen['VN']}"
+        )
+        print(
+            f"     Hipotesis : Aceptadas={resumen['afirmaciones_aceptadas']}  "
+            f"Rechazadas={resumen['afirmaciones_rechazadas']}  "
             f"SinEvidencia={resumen['afirmaciones_sin_evidencia']}"
         )
         if resumen["mutantes_no_detectados"]:
             print(
-                "  Accion: CORREGIR -> realimentando FN a la siguiente iteracion: "
-                f"{resumen['mutantes_no_detectados']}"
+                colorear(
+                    "     Accion    : CORREGIR -> realimentando FN a la siguiente iteracion:",
+                    CODIGO_AMARILLO,
+                    usar_color,
+                )
             )
-    print("\n" + "=" * 84)
-    print(f"PARADA: {salida_consolidada['criterio_parada']}")
-    print("Evidencias guardadas en:")
-    print("  - logs/auditoria.jsonl")
-    print("  - logs/matriz_deteccion.json")
-    print("  - logs/registro_ia.md")
-    print("=" * 84)
+            for mutante_pendiente in resumen["mutantes_no_detectados"]:
+                print(colorear(f"       - {mutante_pendiente}", CODIGO_AMARILLO, usar_color))
+
+    print("")
+    print(colorear(borde_doble, CODIGO_VERDE, usar_color))
+    imprimir_linea_envuelta(
+        "  PARADA: ",
+        salida_consolidada["criterio_parada"],
+        usar_color=usar_color,
+        codigo_ansi=f"{CODIGO_VERDE}{CODIGO_NEGRITA}",
+    )
+    print("  Evidencias:")
+    print("    - logs/auditoria.jsonl")
+    print("    - logs/matriz_deteccion.json")
+    print("    - logs/registro_ia.md")
+    print(colorear(borde_doble, CODIGO_VERDE, usar_color))
 
 
 def main():
@@ -283,14 +408,16 @@ def main():
     )
     parser.add_argument("--max-iteraciones", type=int, default=3)
     parser.add_argument("--semilla", type=int, default=2026)
+    parser.add_argument("--sin-color", action="store_true")
     argumentos = parser.parse_args()
 
+    usar_color = habilitar_color_ansi(argumentos.sin_color)
     orquestador = OrquestadorAuditoria(semilla=argumentos.semilla)
     resultado = orquestador.ejecutar_ciclo(
         modo=argumentos.modo,
         max_iteraciones=argumentos.max_iteraciones,
     )
-    imprimir_resumen_consola(resultado)
+    imprimir_resumen_consola(resultado, usar_color=usar_color)
     ultimo_resumen = resultado["iteraciones"][-1]["resumen"]
     if ultimo_resumen["FN"] > 0 or ultimo_resumen["FP"] > 0:
         sys.exit(1)
