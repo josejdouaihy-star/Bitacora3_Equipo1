@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.hypothesis/
+.venv/
+.env
+*.log
+temp/
+tmp/
+Proyecto_Integrador_Agente_Auditoria_Guia_Corregida.pdf
+Proyecto_Integrador_Agente_Auditoria_Guia_Corregida.pdf
