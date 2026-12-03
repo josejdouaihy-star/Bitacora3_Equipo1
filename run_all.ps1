@@ -11,7 +11,7 @@ if (-not (Test-Path $PythonVenv)) {
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 
-& $PythonVenv -c "import pytest, hypothesis, matplotlib, numpy" 2>$null
+& $PythonVenv -c "import pytest, hypothesis, matplotlib, numpy, fastapi, uvicorn, reportlab, httpx, python_multipart" 2>$null
 if ($LASTEXITCODE -ne 0) {
     Write-Host "=== [0/3] Instalando/reparando dependencias en .venv ==="
     & $PythonVenv -m pip install --force-reinstall -r requirements.txt

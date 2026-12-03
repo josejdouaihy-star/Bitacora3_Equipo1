@@ -16,7 +16,7 @@ else
   "$PY_BIN" -m pip install -r requirements.txt
 fi
 
-if ! "$PY_BIN" -c "import pytest, hypothesis, matplotlib, numpy" 2>/dev/null; then
+if ! "$PY_BIN" -c "import pytest, hypothesis, matplotlib, numpy, fastapi, uvicorn, reportlab, httpx, python_multipart" 2>/dev/null; then
   "$PY_BIN" -m pip install --force-reinstall -r requirements.txt
 fi
 

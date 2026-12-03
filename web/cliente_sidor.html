@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIDOR Administrativo · Portal Cliente SIDOR - DEMO</title>
+  <link rel="stylesheet" href="/styles.css?v=3" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo-box">
+          <img src="/assets/logo_sidor.png" alt="Logo SIDOR" class="brand-logo" />
+        </div>
+        <div class="brand-titles">
+          <span class="brand-name">SIDOR</span>
+          <span class="brand-sub">Portal Administrativo</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Navegación portal cliente">
+        <button class="nav-item active" type="button">
+          <svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+            <line x1="3" y1="9" x2="21" y2="9"></line>
+            <line x1="9" y1="21" x2="9" y2="9"></line>
+          </svg>
+          <span>Portal Cliente SIDOR - DEMO</span>
+        </button>
+        <a href="/" class="nav-item nav-link">
+          <svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+          </svg>
+          <span>Centro de Cómputo</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <a href="/docs" target="_blank" rel="noopener noreferrer" class="nav-item nav-link">
+          <svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"></path>
+            <path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"></path>
+          </svg>
+          <span>Documentación API</span>
+        </a>
+        <a href="/openapi.json" target="_blank" rel="noopener noreferrer" class="nav-item nav-link">
+          <svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="16 18 22 12 16 6"></polyline>
+            <polyline points="8 6 2 12 8 18"></polyline>
+          </svg>
+          <span>Esquema OpenAPI</span>
+        </a>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div class="breadcrumb">SIDOR Administrativo / <strong>Portal Cliente SIDOR - DEMO</strong></div>
+        <div class="topbar-right">
+          <span class="status-pill status-live">Sistema externo conectado por HTTP REST</span>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Portal Cliente SIDOR - DEMO</h1>
+            <p class="page-subtitle">Simulación de un sistema externo que envía alertas o archivos CSV, recibe el ordenamiento certificado y descarga su informe</p>
+          </div>
+          <div class="page-actions">
+            <a href="/" class="btn btn-outline-soft btn-sm">Volver al Centro de Cómputo</a>
+            <a href="/docs" target="_blank" rel="noopener noreferrer" class="btn btn-outline-crimson btn-sm">Abrir Swagger (/docs)</a>
+          </div>
+        </div>
+
+        <div class="mid-grid">
+          <div style="display: flex; flex-direction: column; gap: 14px;">
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="section-title"><span class="accent-bar"></span>1. Cargar alertas desde sistema administrativo</h2>
+                  <p class="card-sub">Registra alertas manualmente o sube un CSV para enviarlo a la API.</p>
+                </div>
+                <span id="cli-bandeja-count" class="pill pill-neutral">0 en bandeja</span>
+              </div>
+
+              <div class="subtabs">
+                <button class="subtab-btn active" data-cli-tab="manual">Formulario manual / Lote</button>
+                <button class="subtab-btn" data-cli-tab="csv">Subir archivo CSV</button>
+              </div>
+
+              <div id="cli-panel-manual" class="input-mode-panel active">
+                <div class="form-grid" style="grid-template-columns: repeat(4, minmax(0, 1fr));">
+                  <label>
+                    <span>Área / Origen</span>
+                    <select id="cli-origen">
+                      <option value="alto_horno">Alto horno</option>
+                      <option value="laminador">Laminador</option>
+                      <option value="enlace_planta">Enlace de planta</option>
+                      <option value="erp">ERP</option>
+                      <option value="mainframe">Mainframe</option>
+                    </select>
+                  </label>
+                  <label>
+                    <span>Severidad (0–6)</span>
+                    <input id="cli-severidad" type="number" min="0" max="6" value="5" />
+                  </label>
+                  <label>
+                    <span>Impacto (0–3)</span>
+                    <input id="cli-impacto" type="number" min="0" max="3" value="3" />
+                  </label>
+                  <label>
+                    <span>Desviación (0–4)</span>
+                    <input id="cli-desviacion" type="number" min="0" max="4" value="2" />
+                  </label>
+                </div>
+                <div class="drawer-row" style="margin-bottom: 10px;">
+                  <span class="card-sub" style="margin: 0;">
+                    Criticidad calculada (100&times;S + 80&times;I + 20&times;D):
+                    <strong id="cli-crit-preview">780</strong>
+                  </span>
+                  <div class="drawer-buttons">
+                    <button id="cli-btn-agregar" class="btn btn-secondary btn-sm">+ Agregar a bandeja</button>
+                    <button id="cli-btn-lote-ejemplo" class="btn btn-outline-soft btn-sm">Cargar lote ejemplo (12)</button>
+                    <button id="cli-btn-limpiar" class="btn btn-ghost btn-sm">Limpiar</button>
+                  </div>
+                </div>
+
+                <div class="table-wrap" style="max-height: 165px; overflow-y: auto; margin-bottom: 12px;">
+                  <table class="clean-table compact-table">
+                    <thead>
+                      <tr>
+                        <th>ID</th>
+                        <th>Origen</th>
+                        <th>Criticidad</th>
+                        <th>Hora</th>
+                        <th></th>
+                      </tr>
+                    </thead>
+                    <tbody id="cli-tbody-bandeja"></tbody>
+                  </table>
+                </div>
+
+                <div class="drawer-row">
+                  <label class="inline-field">
+                    <span>Top-K solicitado</span>
+                    <select id="cli-topk-manual">
+                      <option value="5" selected>Top-5</option>
+                      <option value="10">Top-10</option>
+                    </select>
+                  </label>
+                  <button id="cli-btn-enviar-json" class="btn btn-crimson">Enviar a la API y certificar</button>
+                </div>
+              </div>
+
+              <div id="cli-panel-csv" class="input-mode-panel">
+                <p class="card-sub" style="margin: 0 0 10px;">
+                  Sube un CSV con encabezados <code>identificador,marca_tiempo,origen,criticidad</code> o descarga nuestra plantilla lista.
+                </p>
+                <div class="drawer-row" style="margin-bottom: 12px;">
+                  <input id="cli-csv-archivo" type="file" accept=".csv,text/csv" />
+                  <a href="/api/ejemplos/plantilla.csv" class="btn btn-outline-crimson btn-sm">Descargar CSV de ejemplo</a>
+                </div>
+                <div class="drawer-row">
+                  <label class="inline-field">
+                    <span>Top-K solicitado</span>
+                    <select id="cli-topk-csv">
+                      <option value="5">Top-5</option>
+                      <option value="10" selected>Top-10</option>
+                    </select>
+                  </label>
+                  <button id="cli-btn-subir-csv" class="btn btn-crimson">Subir CSV a la API y certificar</button>
+                </div>
+              </div>
+              <div id="cli-error" class="alert-error hidden"></div>
+            </article>
+
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="section-title"><span class="accent-bar"></span>2. Respuesta certificada recibida de la API</h2>
+                  <p id="cli-resumen-respuesta" class="card-sub">Envía alertas o un archivo CSV para ver el resultado ordenado.</p>
+                </div>
+                <div class="s2-exports">
+                  <button id="cli-dl-json" class="btn btn-outline-soft btn-sm" disabled>JSON</button>
+                  <button id="cli-dl-csv" class="btn btn-outline-crimson btn-sm" disabled>CSV ordenado</button>
+                  <button id="cli-dl-pdf" class="btn btn-crimson btn-sm" disabled>Descargar Informe PDF</button>
+                </div>
+              </div>
+
+              <div id="cli-cert-badges" class="drawer-fields" style="margin-bottom: 10px;"></div>
+
+              <div class="table-wrap" style="margin-bottom: 12px;">
+                <table class="clean-table compact-table">
+                  <thead>
+                    <tr>
+                      <th>Algoritmo</th>
+                      <th>Tiempo (ms)</th>
+                      <th>Estado</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cli-tbody-tiempos"></tbody>
+                </table>
+              </div>
+
+              <div class="table-wrap" style="max-height: 220px; overflow-y: auto;">
+                <table class="clean-table compact-table">
+                  <thead>
+                    <tr>
+                      <th>Pos.</th>
+                      <th>ID</th>
+                      <th>Origen</th>
+                      <th>Criticidad</th>
+                      <th>Estado</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cli-tbody-prioritarias"></tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+
+          <article class="card" style="display: flex; flex-direction: column; gap: 10px;">
+            <div class="card-head" style="margin-bottom: 0;">
+              <div>
+                <h2 class="section-title"><span class="accent-bar"></span>Inspector de Integración API</h2>
+                <p class="card-sub">Visualiza en tiempo real qué envía y qué responde la API REST.</p>
+              </div>
+            </div>
+
+            <div class="drawer-row" style="background: #f8f9fb; padding: 8px 10px; border-radius: 7px; border: 1px solid var(--border-color);">
+              <code id="insp-endpoint" style="font-size: 12px; font-weight: 700;">POST /api/eventos/procesar</code>
+              <div class="drawer-fields">
+                <span id="insp-status" class="pill pill-neutral">Sin llamada</span>
+                <span id="insp-latencia" class="kpi-meta">0 ms</span>
+              </div>
+            </div>
+
+            <div class="mini-tabs">
+              <button class="mini-tab active" data-insp-view="request">Petición (Request)</button>
+              <button class="mini-tab" data-insp-view="response">Respuesta (Response)</button>
+              <button class="mini-tab" data-insp-view="curl">cURL equivalente</button>
+            </div>
+
+            <pre id="insp-code-box" style="margin: 0; background: #141923; color: #e5e7eb; padding: 12px; border-radius: 8px; font-size: 11.5px; line-height: 1.45; overflow: auto; max-height: 310px; min-height: 210px;"></pre>
+
+            <div class="drawer-row">
+              <span class="card-sub" style="margin: 0;">Historial reciente de llamadas HTTP</span>
+              <button id="cli-btn-copiar-curl" class="btn btn-outline-soft btn-sm">Copiar cURL</button>
+            </div>
+
+            <div class="table-wrap" style="max-height: 155px; overflow-y: auto;">
+              <table class="clean-table compact-table">
+                <thead>
+                  <tr>
+                    <th>Hora</th>
+                    <th>Endpoint</th>
+                    <th>HTTP</th>
+                    <th>Latencia</th>
+                  </tr>
+                </thead>
+                <tbody id="insp-tbody-historial"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </main>
+
+      <footer class="footer-bar">
+        <span>SIDOR Administrativo · Demostración de cliente externo consumiendo API REST</span>
+        <span id="cli-footer-hora">Listo para probar</span>
+      </footer>
+    </div>
+  </div>
+
+  <script src="/cliente-sidor.js?v=1"></script>
+</body>
+</html>

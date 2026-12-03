@@ -2,7 +2,7 @@ PYTHON ?= python
 VENV_PY := .venv/Scripts/python.exe
 PY_EXEC := $(if $(wildcard $(VENV_PY)),$(VENV_PY),$(PYTHON))
 
-.PHONY: all test agent agent-ollama experiments
+.PHONY: all test agent agent-ollama experiments web
 
 all: test agent experiments
 
@@ -17,3 +17,6 @@ agent-ollama:
 
 experiments:
 	$(PY_EXEC) experiments/ejecutar_experimentos.py --modo preliminar --semilla 2026
+
+web:
+	$(PY_EXEC) -m api.servidor --host 127.0.0.1 --puerto 8000

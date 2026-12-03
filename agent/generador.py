@@ -233,7 +233,14 @@ class GeneradorAuditoria:
                     )
         return casos_extra
 
-    def generar_propuesta(self, iteracion, modo, mutantes_no_detectados, registro):
+    def generar_propuesta(
+        self,
+        iteracion,
+        modo,
+        mutantes_no_detectados,
+        registro,
+        fallback_auto="replay",
+    ):
         casos = self.construir_casos_base_iteracion(iteracion)
         hipotesis = []
         registro_llm = None
@@ -243,10 +250,14 @@ class GeneradorAuditoria:
         if modo == "auto":
             if self.ollama_disponible():
                 modo_efectivo = "ollama"
+            elif fallback_auto == "programatico":
+                modo_efectivo = "programatico"
             elif registro.cargar_respuestas_replay():
                 modo_efectivo = "replay"
             else:
                 modo_efectivo = "programatico"
+
+        fallback_activado = modo == "auto" and modo_efectivo != "ollama"
 
         if modo_efectivo == "ollama":
             registro_llm = self.consultar_ollama(iteracion, mutantes_no_detectados)
@@ -275,6 +286,7 @@ class GeneradorAuditoria:
         return {
             "modo_efectivo": modo_efectivo,
             "modelo_usado": modelo_usado,
+            "fallback_activado": fallback_activado,
             "casos": casos,
             "hipotesis": hipotesis,
             "registro_llm": registro_llm,

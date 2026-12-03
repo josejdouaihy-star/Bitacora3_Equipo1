@@ -1,7 +1,10 @@
 import argparse
 import csv
 import ctypes
+import json
+import shutil
 import sys
+import tempfile
 import textwrap
 
 from agent.ejecutor import EjecutorAislado
@@ -77,13 +80,46 @@ class OrquestadorAuditoria:
                 lista_objetivos.append(mutante.identificador)
         return lista_objetivos
 
-    def ejecutar_ciclo(self, modo="auto", max_iteraciones=3):
+    def ejecutar_ciclo(
+        self,
+        modo="auto",
+        max_iteraciones=3,
+        fallback_auto="replay",
+        persistir_archivos=True,
+    ):
+        if persistir_archivos:
+            return self.ejecutar_ciclo_sobre_registro(
+                modo=modo,
+                max_iteraciones=max_iteraciones,
+                fallback_auto=fallback_auto,
+            )
+
+        registro_original = self.registro
+        with tempfile.TemporaryDirectory(prefix="sidor_auditoria_") as carpeta_temp:
+            registro_temporal = RegistroAuditoria(directorio_logs=carpeta_temp)
+            if registro_original.ruta_respuestas_ollama.exists():
+                shutil.copy2(
+                    registro_original.ruta_respuestas_ollama,
+                    registro_temporal.ruta_respuestas_ollama,
+                )
+            self.registro = registro_temporal
+            try:
+                return self.ejecutar_ciclo_sobre_registro(
+                    modo=modo,
+                    max_iteraciones=max_iteraciones,
+                    fallback_auto=fallback_auto,
+                )
+            finally:
+                self.registro = registro_original
+
+    def ejecutar_ciclo_sobre_registro(self, modo="auto", max_iteraciones=3, fallback_auto="replay"):
         self.registro.reiniciar_bitacora_corrida()
         resumenes_iteraciones = []
         mutantes_no_detectados = []
         motivo_parada = "max_iteraciones_alcanzado"
         casos_acumulados = []
         salidas_sidor = {}
+        fallback_activado_alguna_vez = False
 
         for numero_iteracion in range(1, max_iteraciones + 1):
             propuesta = self.generador.generar_propuesta(
@@ -91,9 +127,12 @@ class OrquestadorAuditoria:
                 modo,
                 mutantes_no_detectados,
                 self.registro,
+                fallback_auto=fallback_auto,
             )
             modo_efectivo = propuesta["modo_efectivo"]
             modelo_usado = propuesta["modelo_usado"]
+            if propuesta.get("fallback_activado"):
+                fallback_activado_alguna_vez = True
             casos_nuevos = propuesta["casos"]
             casos_acumulados = casos_acumulados + casos_nuevos
 
@@ -235,12 +274,21 @@ class OrquestadorAuditoria:
                 break
 
         resumen_sidor = self.construir_y_exportar_sidor(salidas_sidor)
+        lineas_jsonl = []
+        if self.registro.ruta_jsonl.exists():
+            lineas_crudas = self.registro.ruta_jsonl.read_text(encoding="utf-8").splitlines()
+            for linea_texto in lineas_crudas[-40:]:
+                if linea_texto.strip():
+                    lineas_jsonl.append(json.loads(linea_texto))
+
         salida_consolidada = {
             "semilla": self.semilla,
             "criterio_parada": motivo_parada,
+            "fallback_activado": fallback_activado_alguna_vez,
             "iteraciones_ejecutadas": len(resumenes_iteraciones),
             "iteraciones": resumenes_iteraciones,
             "salidas_sidor": resumen_sidor,
+            "ultimos_eventos_jsonl": lineas_jsonl,
         }
         self.registro.guardar_matriz_deteccion(salida_consolidada)
         return salida_consolidada

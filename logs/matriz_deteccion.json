@@ -1,6 +1,7 @@
 {
   "semilla": 2026,
   "criterio_parada": "Criterio de parada satisfecho: iteraciones >= 2, FN == 0 y FP == 0",
+  "fallback_activado": false,
   "iteraciones_ejecutadas": 2,
   "iteraciones": [
     {
@@ -658,9 +659,962 @@
       "advertencias": 32,
       "informativos": 78
     },
-    "tiempo_s1_ms": 0.0901,
-    "tiempo_s2_heapsort_ms": 0.3366,
-    "tiempo_s2_quicksort_ms": 0.269,
+    "tiempo_s1_ms": 0.0912,
+    "tiempo_s2_heapsort_ms": 0.3381,
+    "tiempo_s2_quicksort_ms": 0.2639,
     "ruta_csv_turno": "logs/reporte_turno_sidor.csv"
-  }
+  },
+  "ultimos_eventos_jsonl": [
+    {
+      "timestamp_utc": "2026-12-02T00:42:37.404118+00:00",
+      "iteracion": 2,
+      "commit_git": "09d76b0",
+      "semilla": 2026,
+      "modo_generador": "replay",
+      "modelo_llm": "qwen2.5-coder:3b",
+      "tipo_evento": "ejecucion_caso",
+      "objetivo": "quicksort",
+      "veredicto": "ACEPTADO",
+      "clasificacion": "sidor_rafaga",
+      "evidencia": {
+        "caso_id": "I2_sidor_quicksort_desc",
+        "familia": "sidor_rafaga",
+        "paso": true,
+        "motivo": "Orden y multiconjunto verificados",
+        "validador": "ValidadorOrdenYMulticonjunto"
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-02T00:42:37.693410+00:00",
+      "iteracion": 2,
+      "commit_git": "09d76b0",
+      "semilla": 2026,
+      "modo_generador": "replay",
+      "modelo_llm": "qwen2.5-coder:3b",
+      "tipo_evento": "ejecucion_caso",
+      "objetivo": "M4_quicksort_particion_frontera_estricta",
+      "veredicto": "RECHAZADO",
+      "clasificacion": "sidor_rafaga",
+      "evidencia": {
+        "caso_id": "I2_sidor_quicksort_desc",
+        "familia": "sidor_rafaga",
+        "paso": false,
+        "motivo": "Violacion de monotonia en la salida",
+        "validador": "ValidadorOrdenYMulticonjunto"
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-02T00:42:37.911919+00:00",
+      "iteracion": 2,
+      "commit_git": "09d76b0",
+      "semilla": 2026,
+      "modo_generador": "replay",
+      "modelo_llm": "qwen2.5-coder:3b",
+      "tipo_evento": "ejecucion_caso",
+      "objetivo": "M5_quicksort_avance_zona_derecha",
+      "veredicto": "RECHAZADO",
+      "clasificacion": "sidor_rafaga",
+      "evidencia": {
+        "caso_id": "I2_sidor_quicksort_desc",
+        "familia": "sidor_rafaga",
+        "paso": false,
+        "motivo": "Violacion de monotonia en la salida",
+        "validador": "ValidadorOrdenYMulticonjunto"
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-02T00:42:38.156411+00:00",
+      "iteracion": 2,
+      "commit_git": "09d76b0",
+      "semilla": 2026,
+      "modo_generador": "replay",
+      "modelo_llm": "qwen2.5-coder:3b",
+      "tipo_evento": "ejecucion_caso",
+      "objetivo": "M6_quicksort_frontera_recursiva_desplazada",
+      "veredicto": "RECHAZADO",
+      "clasificacion": "sidor_rafaga",
+      "evidencia": {
+        "caso_id": "I2_sidor_quicksort_desc",
+        "familia": "sidor_rafaga",
+        "paso": false,
+        "motivo": "Violacion de monotonia en la salida",
+        "validador": "ValidadorOrdenYMulticonjunto"
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-02T00:42:38.380016+00:00",
+      "iteracion": 2,
+      "commit_git": "09d76b0",
+      "semilla": 2026,
+      "modo_generador": "replay",
+      "modelo_llm": "qwen2.5-coder:3b",
+      "tipo_evento": "ejecucion_caso",
+      "objetivo": "top_k",
+      "veredicto": "ACEPTADO",
+      "clasificacion": "sidor_topk",
+      "evidencia": {
+        "caso_id": "I2_sidor_topk",
+        "familia": "sidor_topk",
+        "paso": true,
+        "motivo": "Certificado top_k verificado en tiempo lineal O(n)",
+        "validador": "ValidadorHeapYTopK"
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-02T00:42:38.573395+00:00",
+      "iteracion": 2,
+      "commit_git": "09d76b0",
+      "semilla": 2026,
+      "modo_generador": "replay",
+      "modelo_llm": "qwen2.5-coder:3b",
+      "tipo_evento": "ejecucion_caso",
+      "objetivo": "M3_topk_tamano_heap_fijo",
+      "veredicto": "ACEPTADO",
+      "clasificacion": "sidor_topk",
+      "evidencia": {
+        "caso_id": "I2_sidor_topk",
+        "familia": "sidor_topk",
+        "paso": true,
+        "motivo": "Certificado top_k verificado en tiempo lineal O(n)",
+        "validador": "ValidadorHeapYTopK"
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-02T00:42:38.777362+00:00",
+      "iteracion": 2,
+      "commit_git": "09d76b0",
+      "semilla": 2026,
+      "modo_generador": "replay",
+      "modelo_llm": "qwen2.5-coder:3b",
+      "tipo_evento": "ejecucion_caso",
+      "objetivo": "heapsort",
+      "veredicto": "ACEPTADO",
+      "clasificacion": "propuesta_llm",
+      "evidencia": {
+        "caso_id": "LLM_I2_heap_1",
+        "familia": "propuesta_llm",
+        "paso": true,
+        "motivo": "Orden y multiconjunto verificados",
+        "validador": "ValidadorOrdenYMulticonjunto"
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-02T00:42:38.983330+00:00",
+      "iteracion": 2,
+      "commit_git": "09d76b0",
+      "semilla": 2026,
+      "modo_generador": "replay",
+      "modelo_llm": "qwen2.5-coder:3b",
+      "tipo_evento": "ejecucion_caso",
+      "objetivo": "M1_heapsort_frontera_bucle",
+      "veredicto": "RECHAZADO",
+      "clasificacion": "propuesta_llm",
+      "evidencia": {
+        "caso_id": "LLM_I2_heap_1",
+        "familia": "propuesta_llm",
+        "paso": false,
+        "motivo": "Violacion de monotonia en la salida",
+        "validador": "ValidadorOrdenYMulticonjunto"
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-02T00:42:39.161438+00:00",
+      "iteracion": 2,
+      "commit_git": "09d76b0",
+      "semilla": 2026,
+      "modo_generador": "replay",
+      "modelo_llm": "qwen2.5-coder:3b",
+      "tipo_evento": "ejecucion_caso",
+      "objetivo": "M2_heapsort_comparacion_hijo_derecho",
+      "veredicto": "ACEPTADO",
+      "clasificacion": "propuesta_llm",
+      "evidencia": {
+        "caso_id": "LLM_I2_heap_1",
+        "familia": "propuesta_llm",
+        "paso": true,
+        "motivo": "Orden y multiconjunto verificados",
+        "validador": "ValidadorOrdenYMulticonjunto"
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-02T00:42:39.330777+00:00",
+      "iteracion": 2,
+      "commit_git": "09d76b0",
+      "semilla": 2026,
+      "modo_generador": "replay",
+      "modelo_llm": "qwen2.5-coder:3b",
+      "tipo_evento": "ejecucion_caso",
+      "objetivo": "quicksort",
+      "veredicto": "ACEPTADO",
+      "clasificacion": "propuesta_llm",
+      "evidencia": {
+        "caso_id": "LLM_I2_qs_1",
+        "familia": "propuesta_llm",
+        "paso": true,
+        "motivo": "Orden y multiconjunto verificados",
+        "validador": "ValidadorOrdenYMulticonjunto"
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-02T00:42:39.571865+00:00",
+      "iteracion": 2,
+      "commit_git": "09d76b0",
+      "semilla": 2026,
+      "modo_generador": "replay",
+      "modelo_llm": "qwen2.5-coder:3b",
+      "tipo_evento": "ejecucion_caso",
+      "objetivo": "M4_quicksort_particion_frontera_estricta",
+      "veredicto": "RECHAZADO",
+      "clasificacion": "propuesta_llm",
+      "evidencia": {
+        "caso_id": "LLM_I2_qs_1",
+        "familia": "propuesta_llm",
+        "paso": false,
+        "motivo": "Violacion de monotonia en la salida",
+        "validador": "ValidadorOrdenYMulticonjunto"
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-02T00:42:39.784257+00:00",
+      "iteracion": 2,
+      "commit_git": "09d76b0",
+      "semilla": 2026,
+      "modo_generador": "replay",
+      "modelo_llm": "qwen2.5-coder:3b",
+      "tipo_evento": "ejecucion_caso",
+      "objetivo": "M5_quicksort_avance_zona_derecha",
+      "veredicto": "RECHAZADO",
+      "clasificacion": "propuesta_llm",
+      "evidencia": {
+        "caso_id": "LLM_I2_qs_1",
+        "familia": "propuesta_llm",
+        "paso": false,
+        "motivo": "Violacion de monotonia en la salida",
+        "validador": "ValidadorOrdenYMulticonjunto"
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-02T00:42:39.916388+00:00",
+      "iteracion": 2,
+      "commit_git": "09d76b0",
+      "semilla": 2026,
+      "modo_generador": "replay",
+      "modelo_llm": "qwen2.5-coder:3b",
+      "tipo_evento": "ejecucion_caso",
+      "objetivo": "M6_quicksort_frontera_recursiva_desplazada",
+      "veredicto": "RECHAZADO",
+      "clasificacion": "propuesta_llm",
+      "evidencia": {
+        "caso_id": "LLM_I2_qs_1",
+        "familia": "propuesta_llm",
+        "paso": false,
+        "motivo": "Violacion de monotonia en la salida",
+        "validador": "ValidadorOrdenYMulticonjunto"
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-02T00:42:40.109766+00:00",
+      "iteracion": 2,
+      "commit_git": "09d76b0",
+      "semilla": 2026,
+      "modo_generador": "replay",
+      "modelo_llm": "qwen2.5-coder:3b",
+      "tipo_evento": "ejecucion_caso",
+      "objetivo": "heapsort",
+      "veredicto": "ACEPTADO",
+      "clasificacion": "propuesta_llm",
+      "evidencia": {
+        "caso_id": "LLM_I2_heap_2",
+        "familia": "propuesta_llm",
+        "paso": true,
+        "motivo": "Orden y multiconjunto verificados",
+        "validador": "ValidadorOrdenYMulticonjunto"
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-02T00:42:40.286570+00:00",
+      "iteracion": 2,
+      "commit_git": "09d76b0",
+      "semilla": 2026,
+      "modo_generador": "replay",
+      "modelo_llm": "qwen2.5-coder:3b",
+      "tipo_evento": "ejecucion_caso",
+      "objetivo": "M1_heapsort_frontera_bucle",
+      "veredicto": "RECHAZADO",
+      "clasificacion": "propuesta_llm",
+      "evidencia": {
+        "caso_id": "LLM_I2_heap_2",
+        "familia": "propuesta_llm",
+        "paso": false,
+        "motivo": "Violacion de monotonia en la salida",
+        "validador": "ValidadorOrdenYMulticonjunto"
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-02T00:42:40.444054+00:00",
+      "iteracion": 2,
+      "commit_git": "09d76b0",
+      "semilla": 2026,
+      "modo_generador": "replay",
+      "modelo_llm": "qwen2.5-coder:3b",
+      "tipo_evento": "ejecucion_caso",
+      "objetivo": "M2_heapsort_comparacion_hijo_derecho",
+      "veredicto": "ACEPTADO",
+      "clasificacion": "propuesta_llm",
+      "evidencia": {
+        "caso_id": "LLM_I2_heap_2",
+        "familia": "propuesta_llm",
+        "paso": true,
+        "motivo": "Orden y multiconjunto verificados",
+        "validador": "ValidadorOrdenYMulticonjunto"
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-02T00:42:40.624957+00:00",
+      "iteracion": 2,
+      "commit_git": "09d76b0",
+      "semilla": 2026,
+      "modo_generador": "replay",
+      "modelo_llm": "qwen2.5-coder:3b",
+      "tipo_evento": "ejecucion_caso",
+      "objetivo": "quicksort",
+      "veredicto": "ACEPTADO",
+      "clasificacion": "propuesta_llm",
+      "evidencia": {
+        "caso_id": "LLM_I2_qs_2",
+        "familia": "propuesta_llm",
+        "paso": true,
+        "motivo": "Orden y multiconjunto verificados",
+        "validador": "ValidadorOrdenYMulticonjunto"
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-02T00:42:40.842988+00:00",
+      "iteracion": 2,
+      "commit_git": "09d76b0",
+      "semilla": 2026,
+      "modo_generador": "replay",
+      "modelo_llm": "qwen2.5-coder:3b",
+      "tipo_evento": "ejecucion_caso",
+      "objetivo": "M4_quicksort_particion_frontera_estricta",
+      "veredicto": "RECHAZADO",
+      "clasificacion": "propuesta_llm",
+      "evidencia": {
+        "caso_id": "LLM_I2_qs_2",
+        "familia": "propuesta_llm",
+        "paso": false,
+        "motivo": "Violacion de monotonia en la salida",
+        "validador": "ValidadorOrdenYMulticonjunto"
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-02T00:42:41.010547+00:00",
+      "iteracion": 2,
+      "commit_git": "09d76b0",
+      "semilla": 2026,
+      "modo_generador": "replay",
+      "modelo_llm": "qwen2.5-coder:3b",
+      "tipo_evento": "ejecucion_caso",
+      "objetivo": "M5_quicksort_avance_zona_derecha",
+      "veredicto": "ACEPTADO",
+      "clasificacion": "propuesta_llm",
+      "evidencia": {
+        "caso_id": "LLM_I2_qs_2",
+        "familia": "propuesta_llm",
+        "paso": true,
+        "motivo": "Orden y multiconjunto verificados",
+        "validador": "ValidadorOrdenYMulticonjunto"
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-02T00:42:41.168989+00:00",
+      "iteracion": 2,
+      "commit_git": "09d76b0",
+      "semilla": 2026,
+      "modo_generador": "replay",
+      "modelo_llm": "qwen2.5-coder:3b",
+      "tipo_evento": "ejecucion_caso",
+      "objetivo": "M6_quicksort_frontera_recursiva_desplazada",
+      "veredicto": "ACEPTADO",
+      "clasificacion": "propuesta_llm",
+      "evidencia": {
+        "caso_id": "LLM_I2_qs_2",
+        "familia": "propuesta_llm",
+        "paso": true,
+        "motivo": "Orden y multiconjunto verificados",
+        "validador": "ValidadorOrdenYMulticonjunto"
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-02T00:42:41.386479+00:00",
+      "iteracion": 2,
+      "commit_git": "09d76b0",
+      "semilla": 2026,
+      "modo_generador": "replay",
+      "modelo_llm": "qwen2.5-coder:3b",
+      "tipo_evento": "ejecucion_caso",
+      "objetivo": "heapsort",
+      "veredicto": "ACEPTADO",
+      "clasificacion": "propuesta_llm",
+      "evidencia": {
+        "caso_id": "LLM_I2_heap_3",
+        "familia": "propuesta_llm",
+        "paso": true,
+        "motivo": "Orden y multiconjunto verificados",
+        "validador": "ValidadorOrdenYMulticonjunto"
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-02T00:42:41.577509+00:00",
+      "iteracion": 2,
+      "commit_git": "09d76b0",
+      "semilla": 2026,
+      "modo_generador": "replay",
+      "modelo_llm": "qwen2.5-coder:3b",
+      "tipo_evento": "ejecucion_caso",
+      "objetivo": "M1_heapsort_frontera_bucle",
+      "veredicto": "ACEPTADO",
+      "clasificacion": "propuesta_llm",
+      "evidencia": {
+        "caso_id": "LLM_I2_heap_3",
+        "familia": "propuesta_llm",
+        "paso": true,
+        "motivo": "Orden y multiconjunto verificados",
+        "validador": "ValidadorOrdenYMulticonjunto"
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-02T00:42:41.751566+00:00",
+      "iteracion": 2,
+      "commit_git": "09d76b0",
+      "semilla": 2026,
+      "modo_generador": "replay",
+      "modelo_llm": "qwen2.5-coder:3b",
+      "tipo_evento": "ejecucion_caso",
+      "objetivo": "M2_heapsort_comparacion_hijo_derecho",
+      "veredicto": "ACEPTADO",
+      "clasificacion": "propuesta_llm",
+      "evidencia": {
+        "caso_id": "LLM_I2_heap_3",
+        "familia": "propuesta_llm",
+        "paso": true,
+        "motivo": "Orden y multiconjunto verificados",
+        "validador": "ValidadorOrdenYMulticonjunto"
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-02T00:42:41.905266+00:00",
+      "iteracion": 2,
+      "commit_git": "09d76b0",
+      "semilla": 2026,
+      "modo_generador": "replay",
+      "modelo_llm": "qwen2.5-coder:3b",
+      "tipo_evento": "ejecucion_caso",
+      "objetivo": "quicksort",
+      "veredicto": "ACEPTADO",
+      "clasificacion": "propuesta_llm",
+      "evidencia": {
+        "caso_id": "LLM_I2_qs_3",
+        "familia": "propuesta_llm",
+        "paso": true,
+        "motivo": "Orden y multiconjunto verificados",
+        "validador": "ValidadorOrdenYMulticonjunto"
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-02T00:42:42.065836+00:00",
+      "iteracion": 2,
+      "commit_git": "09d76b0",
+      "semilla": 2026,
+      "modo_generador": "replay",
+      "modelo_llm": "qwen2.5-coder:3b",
+      "tipo_evento": "ejecucion_caso",
+      "objetivo": "M4_quicksort_particion_frontera_estricta",
+      "veredicto": "ACEPTADO",
+      "clasificacion": "propuesta_llm",
+      "evidencia": {
+        "caso_id": "LLM_I2_qs_3",
+        "familia": "propuesta_llm",
+        "paso": true,
+        "motivo": "Orden y multiconjunto verificados",
+        "validador": "ValidadorOrdenYMulticonjunto"
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-02T00:42:42.233366+00:00",
+      "iteracion": 2,
+      "commit_git": "09d76b0",
+      "semilla": 2026,
+      "modo_generador": "replay",
+      "modelo_llm": "qwen2.5-coder:3b",
+      "tipo_evento": "ejecucion_caso",
+      "objetivo": "M5_quicksort_avance_zona_derecha",
+      "veredicto": "ACEPTADO",
+      "clasificacion": "propuesta_llm",
+      "evidencia": {
+        "caso_id": "LLM_I2_qs_3",
+        "familia": "propuesta_llm",
+        "paso": true,
+        "motivo": "Orden y multiconjunto verificados",
+        "validador": "ValidadorOrdenYMulticonjunto"
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-02T00:42:42.413998+00:00",
+      "iteracion": 2,
+      "commit_git": "09d76b0",
+      "semilla": 2026,
+      "modo_generador": "replay",
+      "modelo_llm": "qwen2.5-coder:3b",
+      "tipo_evento": "ejecucion_caso",
+      "objetivo": "M6_quicksort_frontera_recursiva_desplazada",
+      "veredicto": "ACEPTADO",
+      "clasificacion": "propuesta_llm",
+      "evidencia": {
+        "caso_id": "LLM_I2_qs_3",
+        "familia": "propuesta_llm",
+        "paso": true,
+        "motivo": "Orden y multiconjunto verificados",
+        "validador": "ValidadorOrdenYMulticonjunto"
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-02T00:42:42.426721+00:00",
+      "iteracion": 2,
+      "commit_git": "09d76b0",
+      "semilla": 2026,
+      "modo_generador": "replay",
+      "modelo_llm": "qwen2.5-coder:3b",
+      "tipo_evento": "clasificacion_objetivo",
+      "objetivo": "heapsort",
+      "veredicto": "VN",
+      "clasificacion": "correcto",
+      "evidencia": {
+        "objetivo": "heapsort",
+        "es_mutante": false,
+        "casos_evaluados": 13,
+        "casos_fallidos": 0,
+        "clasificacion": "VN",
+        "primer_fallo": null
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-02T00:42:42.446187+00:00",
+      "iteracion": 2,
+      "commit_git": "09d76b0",
+      "semilla": 2026,
+      "modo_generador": "replay",
+      "modelo_llm": "qwen2.5-coder:3b",
+      "tipo_evento": "clasificacion_objetivo",
+      "objetivo": "quicksort",
+      "veredicto": "VN",
+      "clasificacion": "correcto",
+      "evidencia": {
+        "objetivo": "quicksort",
+        "es_mutante": false,
+        "casos_evaluados": 13,
+        "casos_fallidos": 0,
+        "clasificacion": "VN",
+        "primer_fallo": null
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-02T00:42:42.458194+00:00",
+      "iteracion": 2,
+      "commit_git": "09d76b0",
+      "semilla": 2026,
+      "modo_generador": "replay",
+      "modelo_llm": "qwen2.5-coder:3b",
+      "tipo_evento": "clasificacion_objetivo",
+      "objetivo": "top_k",
+      "veredicto": "VN",
+      "clasificacion": "correcto",
+      "evidencia": {
+        "objetivo": "top_k",
+        "es_mutante": false,
+        "casos_evaluados": 3,
+        "casos_fallidos": 0,
+        "clasificacion": "VN",
+        "primer_fallo": null
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-02T00:42:42.471273+00:00",
+      "iteracion": 2,
+      "commit_git": "09d76b0",
+      "semilla": 2026,
+      "modo_generador": "replay",
+      "modelo_llm": "qwen2.5-coder:3b",
+      "tipo_evento": "clasificacion_objetivo",
+      "objetivo": "M1_heapsort_frontera_bucle",
+      "veredicto": "VP",
+      "clasificacion": "mutante",
+      "evidencia": {
+        "objetivo": "M1_heapsort_frontera_bucle",
+        "es_mutante": true,
+        "casos_evaluados": 13,
+        "casos_fallidos": 8,
+        "clasificacion": "VP",
+        "primer_fallo": {
+          "caso_id": "I1_ordenado_3_heap",
+          "familia": "ordenada",
+          "paso": false,
+          "motivo": "Violacion de monotonia en la salida",
+          "validador": "ValidadorOrdenYMulticonjunto"
+        }
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-02T00:42:42.500920+00:00",
+      "iteracion": 2,
+      "commit_git": "09d76b0",
+      "semilla": 2026,
+      "modo_generador": "replay",
+      "modelo_llm": "qwen2.5-coder:3b",
+      "tipo_evento": "clasificacion_objetivo",
+      "objetivo": "M2_heapsort_comparacion_hijo_derecho",
+      "veredicto": "VP",
+      "clasificacion": "mutante",
+      "evidencia": {
+        "objetivo": "M2_heapsort_comparacion_hijo_derecho",
+        "es_mutante": true,
+        "casos_evaluados": 13,
+        "casos_fallidos": 4,
+        "clasificacion": "VP",
+        "primer_fallo": {
+          "caso_id": "LLM_I1_heap_3",
+          "familia": "propuesta_llm",
+          "paso": false,
+          "motivo": "Violacion de monotonia en la salida",
+          "validador": "ValidadorOrdenYMulticonjunto"
+        }
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-02T00:42:42.525579+00:00",
+      "iteracion": 2,
+      "commit_git": "09d76b0",
+      "semilla": 2026,
+      "modo_generador": "replay",
+      "modelo_llm": "qwen2.5-coder:3b",
+      "tipo_evento": "clasificacion_objetivo",
+      "objetivo": "M3_topk_tamano_heap_fijo",
+      "veredicto": "VP",
+      "clasificacion": "mutante",
+      "evidencia": {
+        "objetivo": "M3_topk_tamano_heap_fijo",
+        "es_mutante": true,
+        "casos_evaluados": 3,
+        "casos_fallidos": 1,
+        "clasificacion": "VP",
+        "primer_fallo": {
+          "caso_id": "I2_topk_corte_multiple",
+          "familia": "corte_topk",
+          "paso": false,
+          "motivo": "La salida top_k no esta ordenada de forma descendente",
+          "validador": "ValidadorHeapYTopK"
+        }
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-02T00:42:42.538598+00:00",
+      "iteracion": 2,
+      "commit_git": "09d76b0",
+      "semilla": 2026,
+      "modo_generador": "replay",
+      "modelo_llm": "qwen2.5-coder:3b",
+      "tipo_evento": "clasificacion_objetivo",
+      "objetivo": "M4_quicksort_particion_frontera_estricta",
+      "veredicto": "VP",
+      "clasificacion": "mutante",
+      "evidencia": {
+        "objetivo": "M4_quicksort_particion_frontera_estricta",
+        "es_mutante": true,
+        "casos_evaluados": 13,
+        "casos_fallidos": 10,
+        "clasificacion": "VP",
+        "primer_fallo": {
+          "caso_id": "I1_ordenado_3_qs",
+          "familia": "ordenada",
+          "paso": false,
+          "motivo": "Violacion de monotonia en la salida",
+          "validador": "ValidadorOrdenYMulticonjunto"
+        }
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-02T00:42:42.552092+00:00",
+      "iteracion": 2,
+      "commit_git": "09d76b0",
+      "semilla": 2026,
+      "modo_generador": "replay",
+      "modelo_llm": "qwen2.5-coder:3b",
+      "tipo_evento": "clasificacion_objetivo",
+      "objetivo": "M5_quicksort_avance_zona_derecha",
+      "veredicto": "VP",
+      "clasificacion": "mutante",
+      "evidencia": {
+        "objetivo": "M5_quicksort_avance_zona_derecha",
+        "es_mutante": true,
+        "casos_evaluados": 13,
+        "casos_fallidos": 6,
+        "clasificacion": "VP",
+        "primer_fallo": {
+          "caso_id": "I1_ordenado_3_qs",
+          "familia": "ordenada",
+          "paso": false,
+          "motivo": "Violacion de monotonia en la salida",
+          "validador": "ValidadorOrdenYMulticonjunto"
+        }
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-02T00:42:42.565635+00:00",
+      "iteracion": 2,
+      "commit_git": "09d76b0",
+      "semilla": 2026,
+      "modo_generador": "replay",
+      "modelo_llm": "qwen2.5-coder:3b",
+      "tipo_evento": "clasificacion_objetivo",
+      "objetivo": "M6_quicksort_frontera_recursiva_desplazada",
+      "veredicto": "VP",
+      "clasificacion": "mutante",
+      "evidencia": {
+        "objetivo": "M6_quicksort_frontera_recursiva_desplazada",
+        "es_mutante": true,
+        "casos_evaluados": 13,
+        "casos_fallidos": 5,
+        "clasificacion": "VP",
+        "primer_fallo": {
+          "caso_id": "I1_ordenado_3_qs",
+          "familia": "ordenada",
+          "paso": false,
+          "motivo": "Violacion de monotonia en la salida",
+          "validador": "ValidadorOrdenYMulticonjunto"
+        }
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-02T00:42:42.578818+00:00",
+      "iteracion": 2,
+      "commit_git": "09d76b0",
+      "semilla": 2026,
+      "modo_generador": "replay",
+      "modelo_llm": "qwen2.5-coder:3b",
+      "tipo_evento": "evaluacion_hipotesis",
+      "objetivo": "heapsort.orden_y_multiconjunto",
+      "veredicto": "ACEPTADA",
+      "clasificacion": "replay_ollama",
+      "evidencia": {
+        "identificador": "H_I2_1",
+        "propiedad": "orden_y_multiconjunto",
+        "algoritmo": "heapsort",
+        "valor_esperado": true,
+        "justificacion": "Heapsort ordena los elementos de manera correcta y es multiconjunto.",
+        "veredicto": "ACEPTADA",
+        "valor_observado": true,
+        "motivo": "Propiedad verificada por ValidadorOrdenYMulticonjunto",
+        "evidencia": {
+          "casos_verificados": 4
+        }
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-02T00:42:42.592937+00:00",
+      "iteracion": 2,
+      "commit_git": "09d76b0",
+      "semilla": 2026,
+      "modo_generador": "replay",
+      "modelo_llm": "qwen2.5-coder:3b",
+      "tipo_evento": "evaluacion_hipotesis",
+      "objetivo": "heapsort.estabilidad_relativa",
+      "veredicto": "RECHAZADA",
+      "clasificacion": "replay_ollama",
+      "evidencia": {
+        "identificador": "H_I2_2",
+        "propiedad": "estabilidad_relativa",
+        "algoritmo": "heapsort",
+        "valor_esperado": true,
+        "justificacion": "Heapsort es estable en términos de la relación entre elementos iguales.",
+        "veredicto": "RECHAZADA",
+        "valor_observado": false,
+        "motivo": "heapsort no preserva el orden relativo de claves iguales (inestable)",
+        "evidencia": {
+          "entrada_pares": [
+            [
+              2,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              2,
+              5
+            ]
+          ],
+          "salida_pares": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              5
+            ],
+            [
+              3,
+              4
+            ]
+          ],
+          "indices_clave_1": [
+            1,
+            3
+          ],
+          "indices_clave_2": [
+            2,
+            0,
+            5
+          ]
+        }
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-02T00:42:42.605464+00:00",
+      "iteracion": 2,
+      "commit_git": "09d76b0",
+      "semilla": 2026,
+      "modo_generador": "replay",
+      "modelo_llm": "qwen2.5-coder:3b",
+      "tipo_evento": "evaluacion_hipotesis",
+      "objetivo": "quicksort.estabilidad_relativa",
+      "veredicto": "ACEPTADA",
+      "clasificacion": "replay_ollama",
+      "evidencia": {
+        "identificador": "H_I2_3",
+        "propiedad": "estabilidad_relativa",
+        "algoritmo": "quicksort",
+        "valor_esperado": false,
+        "justificacion": "Quicksort no es estable en términos de la relación entre elementos iguales.",
+        "veredicto": "ACEPTADA",
+        "valor_observado": false,
+        "motivo": "quicksort no preserva el orden relativo de claves iguales (inestable)",
+        "evidencia": {
+          "entrada_pares": [
+            [
+              2,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              2,
+              5
+            ]
+          ],
+          "salida_pares": [
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              5
+            ],
+            [
+              3,
+              4
+            ]
+          ],
+          "indices_clave_1": [
+            3,
+            1
+          ],
+          "indices_clave_2": [
+            2,
+            0,
+            5
+          ]
+        }
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-02T00:42:42.619100+00:00",
+      "iteracion": 2,
+      "commit_git": "09d76b0",
+      "semilla": 2026,
+      "modo_generador": "replay",
+      "modelo_llm": "qwen2.5-coder:3b",
+      "tipo_evento": "evaluacion_hipotesis",
+      "objetivo": "heapsort.invariante_heap",
+      "veredicto": "ACEPTADA",
+      "clasificacion": "replay_ollama",
+      "evidencia": {
+        "identificador": "H_I2_4",
+        "propiedad": "invariante_heap",
+        "algoritmo": "heapsort",
+        "valor_esperado": true,
+        "justificacion": "Heapsort mantiene el invariante de heap durante su ejecución.",
+        "veredicto": "ACEPTADA",
+        "valor_observado": true,
+        "motivo": "Traza completa de invariantes de Heapsort verificada",
+        "evidencia": {
+          "pasos_validados": 8,
+          "tamano": 9,
+          "invariante_sufijo_ordenado": true
+        }
+      }
+    }
+  ]
 }

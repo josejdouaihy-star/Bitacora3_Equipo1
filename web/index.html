@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIDOR · Centro de Cómputo | Auditoría y alertas</title>
+  <link rel="stylesheet" href="/styles.css?v=3" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo-box">
+          <img src="/assets/logo_sidor.png" alt="Logo SIDOR" class="brand-logo" />
+        </div>
+        <div class="brand-titles">
+          <span class="brand-name">SIDOR</span>
+          <span class="brand-sub">Centro de Cómputo</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Navegación principal">
+        <button class="nav-item active" data-tab="tab-simulacion" data-crumb="Operaciones / Monitoreo en vivo">
+          <svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+          </svg>
+          <span>Monitoreo en vivo</span>
+        </button>
+
+        <button class="nav-item" data-tab="tab-datos" data-crumb="Operaciones / Datos y comparativa">
+          <svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+          </svg>
+          <span>Datos y comparativa</span>
+        </button>
+
+        <button class="nav-item" data-tab="tab-agente" data-crumb="Auditoría / Agente (Qwen 2.5)">
+          <svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2a4 4 0 0 1 4 4v2h1a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3h1V6a4 4 0 0 1 4-4z"></path>
+            <circle cx="9.5" cy="13.5" r="1"></circle>
+            <circle cx="14.5" cy="13.5" r="1"></circle>
+          </svg>
+          <span>Agente (Qwen 2.5)</span>
+        </button>
+
+        <button class="nav-item" data-tab="tab-experimentos" data-crumb="Evidencia / Experimentos y logs">
+          <svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 3h6v4l4 9a3 3 0 0 1-2.7 4.3H7.7A3 3 0 0 1 5 16l4-9V3z"></path>
+            <line x1="8" y1="3" x2="16" y2="3"></line>
+          </svg>
+          <span>Experimentos y logs</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <a href="/cliente-sidor" target="_blank" rel="noopener noreferrer" class="nav-item nav-link">
+          <svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+            <line x1="3" y1="9" x2="21" y2="9"></line>
+            <line x1="9" y1="21" x2="9" y2="9"></line>
+          </svg>
+          <span>Portal Cliente SIDOR - DEMO</span>
+        </a>
+        <a href="/docs" target="_blank" rel="noopener noreferrer" class="nav-item nav-link">
+          <svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"></path>
+            <path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"></path>
+          </svg>
+          <span>Documentación API</span>
+        </a>
+        <a href="/openapi.json" target="_blank" rel="noopener noreferrer" class="nav-item nav-link">
+          <svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="16 18 22 12 16 6"></polyline>
+            <polyline points="8 6 2 12 8 18"></polyline>
+          </svg>
+          <span>Esquema OpenAPI</span>
+        </a>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div id="breadcrumb-actual" class="breadcrumb">Operaciones / <strong>Monitoreo en vivo</strong></div>
+        <div class="topbar-right">
+          <span id="badge-ia" class="status-pill status-checking">Verificando modelo local...</span>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <section id="tab-simulacion" class="tab-panel active">
+          <div class="page-head">
+            <div>
+              <h1 class="page-title">Auditoría y alertas</h1>
+              <p class="page-subtitle">Supervisión de eventos y cierre de turno</p>
+              <span class="page-meta">Entorno de simulación · Turno actual · Semilla 2026</span>
+            </div>
+            <div class="page-actions">
+              <button id="btn-toggle-config" class="btn btn-outline-crimson">
+                <svg class="btn-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="3"></circle>
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c0 .69.4 1.31 1.03 1.59.17.07.35.11.54.11H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+                Configurar simulación
+              </button>
+              <button id="btn-stream-toggle" class="btn btn-crimson">
+                <svg class="btn-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                  <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                </svg>
+                Iniciar simulación
+              </button>
+            </div>
+          </div>
+
+          <div id="drawer-config-sim" class="card config-drawer hidden">
+            <div class="drawer-row">
+              <div class="drawer-fields">
+                <label class="inline-field">
+                  <span>Intervalo flujo</span>
+                  <select id="sim-intervalo">
+                    <option value="1500">1.5 s</option>
+                    <option value="2500" selected>2.5 s</option>
+                    <option value="4000">4.0 s</option>
+                  </select>
+                </label>
+                <label class="inline-field">
+                  <span>Alertas Top-K (S1)</span>
+                  <select id="sim-topk">
+                    <option value="5">Top-5</option>
+                    <option value="10" selected>Top-10</option>
+                    <option value="15">Top-15</option>
+                  </select>
+                </label>
+                <span id="sim-tick-badge" class="pill pill-neutral">Pulso #1</span>
+              </div>
+              <div class="drawer-buttons">
+                <button id="btn-tick-aleatorio" class="btn btn-secondary btn-sm">+5 Alertas aleatorias</button>
+                <button id="btn-tick-emergencia" class="btn btn-outline-crimson btn-sm">Emergencia alto horno</button>
+                <button id="btn-tick-avalancha" class="btn btn-outline-amber btn-sm">Avalancha repetidos (+40)</button>
+                <button id="btn-sim-reiniciar" class="btn btn-ghost btn-sm">Reiniciar turno</button>
+              </div>
+            </div>
+          </div>
+
+          <section class="kpi-strip card">
+            <div class="kpi-cell">
+              <span class="kpi-label">Eventos procesados</span>
+              <div class="kpi-value-row">
+                <strong id="kpi-total" class="kpi-num">0</strong>
+                <span id="kpi-ultima-rafaga" class="kpi-meta">Inicio de turno</span>
+              </div>
+            </div>
+            <div class="kpi-cell">
+              <span class="kpi-label"><span class="dot dot-crit"></span> Alertas críticas</span>
+              <div class="kpi-value-row">
+                <strong id="kpi-criticas" class="kpi-num">0</strong>
+                <span class="kpi-meta">&ge; 700</span>
+              </div>
+            </div>
+            <div class="kpi-cell">
+              <span class="kpi-label"><span class="dot dot-warn"></span> Advertencias</span>
+              <div class="kpi-value-row">
+                <strong id="kpi-advertencias" class="kpi-num">0</strong>
+                <span class="kpi-meta">300–699</span>
+              </div>
+            </div>
+            <div class="kpi-cell">
+              <span class="kpi-label">Verificación de datos</span>
+              <div class="kpi-value-row">
+                <strong id="kpi-verificacion" class="kpi-num">100 %</strong>
+                <span id="kpi-verif-pill" class="pill pill-ok-check">Resultados coincidentes</span>
+              </div>
+            </div>
+          </section>
+
+          <div class="mid-grid">
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="section-title"><span class="accent-bar"></span>S1 · Alertas prioritarias</h2>
+                  <p class="card-sub">Ordenadas por criticidad · Top-<span id="s1-k-label">10</span> certificado O(n)</p>
+                </div>
+                <span id="badge-cert-s1" class="pill pill-ok-check">Certificado O(n): OK</span>
+              </div>
+              <div class="table-wrap table-s1-scroll">
+                <table class="clean-table">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Origen</th>
+                      <th>Criticidad</th>
+                      <th>Estado</th>
+                      <th>Hora</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbody-s1"></tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-head">
+                <h2 class="section-title"><span class="accent-bar"></span>Actividad del flujo</h2>
+                <div class="live-switch">
+                  <span id="pill-live-active" class="switch-seg"><span class="dot dot-live"></span> LIVE</span>
+                  <span id="pill-live-paused" class="switch-seg active">En pausa</span>
+                </div>
+              </div>
+
+              <div id="timeline-flujo" class="timeline-track"></div>
+
+              <div class="flow-subbar">
+                <span class="flow-subtitle">Monitoreo de eventos</span>
+                <div class="mini-tabs">
+                  <button class="mini-tab active" data-flow-view="eventos">Últimos eventos</button>
+                  <button class="mini-tab" data-flow-view="grafica">Tiempos (ms)</button>
+                </div>
+              </div>
+
+              <div id="flow-view-eventos" class="flow-view active">
+                <div class="table-wrap">
+                  <table class="clean-table compact-table">
+                    <thead>
+                      <tr>
+                        <th>Hora</th>
+                        <th>Origen</th>
+                        <th>Estado</th>
+                      </tr>
+                    </thead>
+                    <tbody id="tbody-ultimos-eventos"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div id="flow-view-grafica" class="flow-view">
+                <div class="legend-row">
+                  <span><span class="dot dot-topk"></span>Top-K</span>
+                  <span><span class="dot dot-heap"></span>Heapsort</span>
+                  <span><span class="dot dot-qs"></span>QS 3v</span>
+                  <span><span class="dot dot-py"></span>sorted()</span>
+                </div>
+                <canvas id="canvas-live-chart" width="480" height="175" class="live-canvas"></canvas>
+              </div>
+
+              <div class="quick-inject-bar">
+                <button id="btn-quick-aleatorio" class="btn-chip">+5 Aleatorias</button>
+                <button id="btn-quick-emergencia" class="btn-chip btn-chip-red">+Emergencia horno</button>
+                <button id="btn-quick-avalancha" class="btn-chip">+Avalancha repetidos</button>
+              </div>
+            </article>
+          </div>
+
+          <article class="card">
+            <div class="card-head">
+              <div class="s2-title-row">
+                <h2 class="section-title"><span class="accent-bar"></span>S2 · Reporte de cierre de turno</h2>
+                <span id="s2-coincidencia-pill" class="pill pill-ok-check">Verificación cruzada correcta</span>
+                <button id="btn-toggle-detalle" class="link-btn">Ver detalle técnico</button>
+              </div>
+            </div>
+
+            <div id="drawer-detalle-tecnico" class="tech-drawer hidden">
+              <div id="detalle-tecnico-contenido" class="tech-grid"></div>
+            </div>
+
+            <div class="s2-toolbar">
+              <div class="s2-filters">
+                <div class="search-box">
+                  <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                  </svg>
+                  <input id="s2-busqueda" type="search" placeholder="Buscar por ID u origen" />
+                </div>
+                <select id="s2-filtro-estado" aria-label="Filtrar por estado">
+                  <option value="todos">Todos los estados</option>
+                  <option value="CRITICO">CRÍTICO</option>
+                  <option value="ADVERTENCIA">ADVERTENCIA</option>
+                  <option value="INFORMATIVO">INFORMATIVO</option>
+                </select>
+                <select id="s2-filtro-origen" aria-label="Filtrar por origen">
+                  <option value="todos">Todos los orígenes</option>
+                  <option value="alto_horno">Alto horno</option>
+                  <option value="laminador">Laminador</option>
+                  <option value="enlace_planta">Enlace de planta</option>
+                  <option value="erp">ERP</option>
+                  <option value="mainframe">Mainframe</option>
+                </select>
+              </div>
+              <div class="s2-exports">
+                <button class="btn btn-outline-soft btn-sm" onclick="descargarInforme('json', 'simulacion')">JSON</button>
+                <button class="btn btn-outline-crimson btn-sm" onclick="descargarInforme('csv', 'simulacion')">Exportar CSV</button>
+                <button class="btn btn-crimson btn-sm" onclick="descargarInforme('pdf', 'simulacion')">Descargar PDF</button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="clean-table">
+                <thead>
+                  <tr>
+                    <th>Pos.</th>
+                    <th>ID</th>
+                    <th>Origen</th>
+                    <th>Criticidad &darr;</th>
+                    <th>Estado</th>
+                    <th>Fecha y hora</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-s2"></tbody>
+              </table>
+            </div>
+
+            <div class="pagination-bar">
+              <span id="s2-paginacion-info" class="pag-info">Mostrando 0 de 0 eventos</span>
+              <div id="s2-paginacion-controles" class="pag-controls"></div>
+            </div>
+          </article>
+        </section>
+
+        <section id="tab-datos" class="tab-panel">
+          <div class="page-head">
+            <div>
+              <h1 class="page-title">Datos y comparativa de algoritmos</h1>
+              <p class="page-subtitle">Envía eventos SIDOR en JSON, CSV o lote sintético para medir tiempos y certificar resultados</p>
+            </div>
+            <div class="page-actions">
+              <button class="btn btn-outline-soft btn-sm" onclick="descargarInforme('json', 'ultimo_procesamiento')">JSON</button>
+              <button class="btn btn-outline-crimson btn-sm" onclick="descargarInforme('csv', 'ultimo_procesamiento')">Exportar CSV</button>
+              <button class="btn btn-crimson btn-sm" onclick="descargarInforme('pdf', 'ultimo_procesamiento')">Descargar PDF comparativo</button>
+            </div>
+          </div>
+
+          <div class="two-col-equal">
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="section-title"><span class="accent-bar"></span>Entrada de eventos SIDOR</h2>
+                  <p class="card-sub">Selecciona cómo ingresar los datos al auditor determinista.</p>
+                </div>
+              </div>
+              <div class="subtabs">
+                <button class="subtab-btn active" data-input-mode="sintetico">Lote sintético</button>
+                <button class="subtab-btn" data-input-mode="json">JSON personalizado</button>
+                <button class="subtab-btn" data-input-mode="csv">Subir archivo CSV</button>
+              </div>
+
+              <div id="panel-input-sintetico" class="input-mode-panel active">
+                <div class="form-grid">
+                  <label>
+                    <span>Cantidad de alertas (n)</span>
+                    <input id="cmp-cantidad" type="number" min="5" max="5000" value="500" />
+                  </label>
+                  <label>
+                    <span>Semilla determinista</span>
+                    <input id="cmp-semilla" type="number" min="0" value="2026" />
+                  </label>
+                  <label>
+                    <span>Top-K (S1)</span>
+                    <input id="cmp-topk" type="number" min="1" max="100" value="10" />
+                  </label>
+                </div>
+                <label class="checkbox-row">
+                  <input id="cmp-lomuto" type="checkbox" checked />
+                  <span>Incluir Quicksort Lomuto de contraste (máx. 2000 eventos)</span>
+                </label>
+                <button id="btn-procesar-sintetico" class="btn btn-crimson">Procesar y comparar</button>
+              </div>
+
+              <div id="panel-input-json" class="input-mode-panel">
+                <div class="drawer-row" style="margin-bottom: 8px;">
+                  <button id="btn-cargar-ejemplo-json" class="btn btn-ghost btn-sm">Cargar ejemplo SIDOR</button>
+                  <label class="inline-field">
+                    <span>Top-K</span>
+                    <input id="cmp-json-topk" type="number" min="1" max="50" value="5" style="width: 68px;" />
+                  </label>
+                </div>
+                <textarea id="cmp-json-texto" rows="8" spellcheck="false"></textarea>
+                <button id="btn-procesar-json" class="btn btn-crimson">Enviar JSON y comparar</button>
+              </div>
+
+              <div id="panel-input-csv" class="input-mode-panel">
+                <p class="card-sub" style="margin-bottom: 10px;">
+                  Columnas requeridas: <code>identificador,marca_tiempo,origen,criticidad</code> (0–1000).
+                </p>
+                <input id="cmp-csv-archivo" type="file" accept=".csv,text/csv" />
+                <div class="form-grid" style="margin-top: 12px;">
+                  <label>
+                    <span>Top-K (S1)</span>
+                    <input id="cmp-csv-topk" type="number" min="1" max="100" value="10" />
+                  </label>
+                </div>
+                <button id="btn-procesar-csv" class="btn btn-crimson">Subir CSV y comparar</button>
+              </div>
+              <div id="cmp-error" class="alert-error hidden"></div>
+            </article>
+
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="section-title"><span class="accent-bar"></span>Comparativa de tiempos y validadores</h2>
+                  <p id="cmp-resumen-texto" class="card-sub">Esperando ejecución...</p>
+                </div>
+                <span id="cmp-cert-pill" class="pill pill-ok-check">PENDIENTE</span>
+              </div>
+              <div id="cmp-barras" class="bar-chart"></div>
+              <div class="table-wrap" style="margin-top: 14px;">
+                <table class="clean-table">
+                  <thead>
+                    <tr>
+                      <th>Algoritmo</th>
+                      <th>Tiempo (ms)</th>
+                      <th>Salida</th>
+                      <th>Validador</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbody-cmp-algoritmos"></tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+
+          <article class="card">
+            <div class="card-head">
+              <h2 class="section-title"><span class="accent-bar"></span>Resultado ordenado del lote procesado</h2>
+            </div>
+            <div class="table-wrap table-scroll">
+              <table class="clean-table">
+                <thead>
+                  <tr>
+                    <th>Pos.</th>
+                    <th>ID</th>
+                    <th>Origen</th>
+                    <th>Criticidad &darr;</th>
+                    <th>Estado</th>
+                    <th>Fecha y hora</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-cmp-resultados"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <section id="tab-agente" class="tab-panel">
+          <div class="page-head">
+            <div>
+              <h1 class="page-title">Agente de Auditoría (Qwen 2.5 + Respaldo Programático)</h1>
+              <p class="page-subtitle">Ciclo proponer &rarr; ejecutar en sandbox aislado &rarr; verificar &rarr; corregir con matriz VP/FP/FN/VN</p>
+            </div>
+            <div class="page-actions">
+              <span id="agente-modo-badge" class="pill pill-neutral">Evidencia en disco</span>
+              <button id="btn-ejecutar-agente" class="btn btn-crimson">Ejecutar auditoría completa</button>
+            </div>
+          </div>
+
+          <article class="card">
+            <div class="drawer-row">
+              <div class="drawer-fields">
+                <label class="inline-field">
+                  <span>Modo del generador</span>
+                  <select id="agente-modo">
+                    <option value="auto" selected>Auto (Qwen 2.5 &rarr; Respaldo programático)</option>
+                    <option value="ollama">Qwen 2.5 local en vivo (Ollama)</option>
+                    <option value="programatico">Programático determinista (sin IA)</option>
+                    <option value="replay">Replay (evidencia grabada Ollama)</option>
+                  </select>
+                </label>
+                <label class="inline-field">
+                  <span>Semilla</span>
+                  <input id="agente-semilla" type="number" value="2026" style="width: 88px;" />
+                </label>
+                <label class="inline-field">
+                  <span>Máx. iteraciones</span>
+                  <input id="agente-max-it" type="number" min="2" max="5" value="3" style="width: 66px;" />
+                </label>
+              </div>
+            </div>
+            <div id="agente-banner-estado" class="alert-warn hidden"></div>
+          </article>
+
+          <div id="agente-iteraciones-grid" class="two-col-equal"></div>
+
+          <div class="two-col-equal">
+            <article class="card">
+              <div class="card-head">
+                <h2 class="section-title"><span class="accent-bar"></span>Banco de mutantes (M1–M6)</h2>
+              </div>
+              <div class="table-wrap">
+                <table class="clean-table">
+                  <thead>
+                    <tr>
+                      <th>Objetivo</th>
+                      <th>Clasif.</th>
+                      <th>Fallos</th>
+                      <th>Primer caso detector</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbody-mutantes"></tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-head">
+                <h2 class="section-title"><span class="accent-bar"></span>Hipótesis del generador vs Evaluador</h2>
+              </div>
+              <div id="agente-hipotesis-lista" class="hipotesis-lista"></div>
+            </article>
+          </div>
+        </section>
+
+        <section id="tab-experimentos" class="tab-panel">
+          <div class="page-head">
+            <div>
+              <h1 class="page-title">Experimentos reproducibles y caja negra</h1>
+              <p class="page-subtitle">Mediana e IQR (7 repeticiones, semilla 2026) y bitácora JSONL de auditoría</p>
+            </div>
+            <button id="btn-recargar-logs" class="btn btn-outline-crimson btn-sm">Actualizar evidencia</button>
+          </div>
+
+          <div class="two-col-equal">
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="section-title"><span class="accent-bar"></span>Gráfica comparativa de familias</h2>
+                  <p id="exp-ambiente" class="card-sub">Cargando datos...</p>
+                </div>
+              </div>
+              <img id="exp-grafica-img" src="/graficas/comparativa_familias.png" alt="Gráfica comparativa de algoritmos" class="exp-img" />
+            </article>
+
+            <article class="card">
+              <div class="card-head">
+                <h2 class="section-title"><span class="accent-bar"></span>Resumen estadístico (n=1500 / n=5000)</h2>
+              </div>
+              <div class="table-wrap table-scroll">
+                <table class="clean-table">
+                  <thead>
+                    <tr>
+                      <th>Familia</th>
+                      <th>Algoritmo</th>
+                      <th>n</th>
+                      <th>Mediana (ms)</th>
+                      <th>IQR (ms)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbody-experimentos"></tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+
+          <article class="card">
+            <div class="card-head">
+              <h2 class="section-title"><span class="accent-bar"></span>Últimos eventos en logs/auditoria.jsonl</h2>
+            </div>
+            <div class="table-wrap table-scroll">
+              <table class="clean-table">
+                <thead>
+                  <tr>
+                    <th>Iter</th>
+                    <th>Tipo</th>
+                    <th>Objetivo</th>
+                    <th>Veredicto</th>
+                    <th>Clasificación</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-jsonl"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+      </main>
+
+      <footer class="footer-bar">
+        <span>SIDOR · Auditoría de sistemas · Equipo 1</span>
+        <span id="footer-hora">Última actualización: --:--:--</span>
+      </footer>
+    </div>
+  </div>
+
+  <script src="/app.js?v=3"></script>
+</body>
+</html>
