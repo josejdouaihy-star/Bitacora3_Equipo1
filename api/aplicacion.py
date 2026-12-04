@@ -1,14 +1,17 @@
 from pathlib import Path
 
-from fastapi import FastAPI, File, HTTPException, Query, Response, UploadFile
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, File, Header, HTTPException, Query, Response, UploadFile
+from fastapi.openapi.docs import get_swagger_ui_html
+from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
 from algorithms.eventos_sidor import generar_lote_eventos_sidor
+from api.autenticacion_sqlite import ServicioAutenticacionSqlite
 from api.esquemas import (
     SolicitudAuditoriaAgente,
     SolicitudCsvTexto,
     SolicitudInformeDescarga,
+    SolicitudLogin,
     SolicitudProcesamientoEventos,
     SolicitudSimulacionIniciar,
     SolicitudSimulacionTick,
@@ -17,18 +20,30 @@ from api.generador_informe import GeneradorInformeSidor
 from api.servicio_sidor import ServicioAuditoriaSidor
 
 
-def crear_aplicacion(ruta_raiz=None):
+def extraer_token_bearer(encabezado_autorizacion):
+    if not encabezado_autorizacion:
+        return ""
+    prefijo = "Bearer "
+    if encabezado_autorizacion.startswith(prefijo):
+        return encabezado_autorizacion[len(prefijo):].strip()
+    return encabezado_autorizacion.strip()
+
+
+def crear_aplicacion(ruta_raiz=None, ruta_bd_auth=None):
     raiz_proyecto = Path(ruta_raiz) if ruta_raiz else Path(__file__).resolve().parent.parent
     carpeta_web = raiz_proyecto / "web"
     carpeta_assets = carpeta_web / "assets"
     carpeta_graficas = raiz_proyecto / "experiments" / "graficas"
+    ruta_sqlite = Path(ruta_bd_auth) if ruta_bd_auth else (raiz_proyecto / "api" / "data" / "compudor_auth.db")
 
     servicio = ServicioAuditoriaSidor(ruta_raiz=raiz_proyecto)
     generador_informe = GeneradorInformeSidor()
+    autenticacion = ServicioAutenticacionSqlite(ruta_bd=ruta_sqlite)
 
     tags_openapi = [
+        {"name": "Autenticacion", "description": "Control de acceso por roles (Operador / TI) persistido en SQLite con hashes PBKDF2-SHA256."},
         {"name": "Sistema", "description": "Estado del servicio, modelo Qwen 2.5 local y fallback programatico."},
-        {"name": "Tableros y Datos", "description": "Procesamiento, ordenamiento y comparativa de eventos SIDOR (JSON o CSV)."},
+        {"name": "Tableros y Datos", "description": "Procesamiento, ordenamiento y comparativa de eventos COMPUDOR (JSON o CSV)."},
         {"name": "Simulacion en Vivo", "description": "Generador dinamico de alertas aleatorias, emergencias y avalanchas."},
         {"name": "Agente de Auditoria", "description": "Ejecucion del ciclo completo con Qwen 2.5 / Programatico / Replay."},
         {"name": "Informes", "description": "Descarga de informe comparativo y ordenado en PDF, CSV o JSON."},
@@ -36,20 +51,23 @@ def crear_aplicacion(ruta_raiz=None):
     ]
 
     aplicacion = FastAPI(
-        title="SIDOR · API de Auditoria Algoritmica y Tableros",
+        title="Centro de Computo COMPUDOR · API de Auditoria Algoritmica y Tableros",
         description=(
-            "API REST y Swagger UI del Equipo 1 para priorizacion en tiempo real (Tablero S1 Top-K), "
-            "cierre de turno (Reporte S2 Heapsort / Quicksort 3 vias), simulacion dinamica de alertas "
+            "[Abrir Portal Cliente COMPUDOR - DEMO](/cliente-compudor) | "
+            "[Ir al Panel Principal · Centro de Computo COMPUDOR](/)\n\n"
+            "API REST y Swagger UI del **Centro de Computo COMPUDOR** (Equipo 1) para priorizacion en tiempo real "
+            "(Tablero S1 Top-K), cierre de turno (Reporte S2 Heapsort / Quicksort 3 vias), simulacion dinamica de alertas "
             "y auditoria con Qwen 2.5-coder:3b local y respaldo programatico determinista."
         ),
         version="1.0.0",
-        docs_url="/docs",
+        docs_url=None,
         redoc_url="/redoc",
         openapi_tags=tags_openapi,
     )
 
     aplicacion.state.servicio = servicio
     aplicacion.state.generador_informe = generador_informe
+    aplicacion.state.autenticacion = autenticacion
     aplicacion.state.carpeta_web = carpeta_web
 
     if carpeta_assets.exists():
@@ -86,11 +104,44 @@ def crear_aplicacion(ruta_raiz=None):
             headers={"Cache-Control": "no-store, max-age=0"},
         )
 
+    @aplicacion.get("/docs", include_in_schema=False)
+    def servir_swagger_con_portal_demo():
+        respuesta_base = get_swagger_ui_html(
+            openapi_url=aplicacion.openapi_url,
+            title=f"{aplicacion.title} - Swagger UI",
+            swagger_favicon_url="/assets/logo_compudor.png",
+        )
+        html_base = respuesta_base.body.decode("utf-8")
+        barra_superior_demo = (
+            '<div style="background:#141923;color:#ffffff;padding:12px 24px;display:flex;align-items:center;'
+            'justify-content:space-between;flex-wrap:wrap;gap:12px;border-bottom:3px solid #A10E2B;'
+            'font-family:\'Segoe UI\',system-ui,-apple-system,sans-serif;">'
+            '<div style="display:flex;align-items:center;gap:12px;">'
+            '<img src="/assets/logo_compudor.png" alt="Logo COMPUDOR" '
+            'style="width:36px;height:36px;border-radius:7px;background:#ffffff;padding:2px;object-fit:contain;" />'
+            '<div style="display:flex;flex-direction:column;">'
+            '<span style="font-size:15px;font-weight:800;letter-spacing:0.02em;">Centro de Cómputo COMPUDOR · Swagger API</span>'
+            '<span style="font-size:12px;color:#cbd5e1;">Documentación OpenAPI interactiva y prueba rápida del cliente externo</span>'
+            '</div>'
+            '</div>'
+            '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">'
+            '<a href="/cliente-compudor" '
+            'style="background:#A10E2B;color:#ffffff;text-decoration:none;font-weight:700;font-size:13px;'
+            'padding:8px 14px;border-radius:7px;display:inline-flex;align-items:center;gap:6px;">'
+            'Entrar al demo'
+            '</a>'
+            '</div>'
+            '</div>'
+        )
+        html_modificado = html_base.replace("<body>", f"<body>{barra_superior_demo}", 1)
+        return HTMLResponse(content=html_modificado, headers={"Cache-Control": "no-store, max-age=0"})
+
+    @aplicacion.get("/cliente-compudor", include_in_schema=False)
     @aplicacion.get("/cliente-sidor", include_in_schema=False)
-    def servir_portal_cliente_sidor():
+    def servir_portal_cliente_compudor():
         ruta_cliente = carpeta_web / "cliente_sidor.html"
         if not ruta_cliente.exists():
-            raise HTTPException(status_code=404, detail="Portal cliente SIDOR no encontrado.")
+            raise HTTPException(status_code=404, detail="Portal cliente COMPUDOR no encontrado.")
         return FileResponse(
             str(ruta_cliente),
             headers={"Cache-Control": "no-store, max-age=0"},
@@ -123,8 +174,52 @@ def crear_aplicacion(ruta_raiz=None):
         return Response(
             content=contenido_csv,
             media_type="text/csv; charset=utf-8",
-            headers={"Content-Disposition": 'attachment; filename="SIDOR_ejemplo_alertas.csv"'},
+            headers={"Content-Disposition": 'attachment; filename="COMPUDOR_ejemplo_alertas.csv"'},
         )
+
+    @aplicacion.post(
+        "/api/auth/login",
+        tags=["Autenticacion"],
+        summary="Iniciar sesion y obtener token de rol (Operador o Usuario TI)",
+    )
+    def iniciar_sesion_api(solicitud: SolicitudLogin):
+        sesion = autenticacion.autenticar_usuario(solicitud.usuario, solicitud.clave)
+        if sesion is None:
+            raise HTTPException(status_code=401, detail="Usuario o contraseña incorrectos.")
+        return sesion
+
+    @aplicacion.get(
+        "/api/auth/perfil",
+        tags=["Autenticacion"],
+        summary="Consultar perfil y permisos del token activo en SQLite",
+    )
+    def consultar_perfil_api(authorization: str = Header(default="")):
+        token = extraer_token_bearer(authorization)
+        perfil = autenticacion.obtener_sesion_por_token(token)
+        if perfil is None:
+            raise HTTPException(status_code=401, detail="Sesión no válida o expirada.")
+        return perfil
+
+    @aplicacion.post(
+        "/api/auth/logout",
+        tags=["Autenticacion"],
+        summary="Cerrar sesion activa e invalidar token en SQLite",
+    )
+    def cerrar_sesion_api(authorization: str = Header(default="")):
+        token = extraer_token_bearer(authorization)
+        cerrada = autenticacion.cerrar_sesion(token)
+        return {"cerrada": cerrada}
+
+    @aplicacion.get(
+        "/api/auth/accesos",
+        tags=["Autenticacion"],
+        summary="Listar bitacora reciente de accesos almacenada en SQLite",
+    )
+    def listar_accesos_api():
+        return {
+            "motor_bd": "sqlite3",
+            "accesos": autenticacion.listar_bitacora_accesos(limite=20),
+        }
 
     @aplicacion.get("/api/estado", tags=["Sistema"], summary="Consultar estado del sistema y disponibilidad de Qwen 2.5")
     def consultar_estado():
@@ -133,7 +228,7 @@ def crear_aplicacion(ruta_raiz=None):
     @aplicacion.post(
         "/api/eventos/procesar",
         tags=["Tableros y Datos"],
-        summary="Procesar alertas SIDOR, validar salidas y comparar tiempos de algoritmos",
+        summary="Procesar alertas COMPUDOR, validar salidas y comparar tiempos de algoritmos",
     )
     def procesar_eventos(solicitud: SolicitudProcesamientoEventos):
         try:
@@ -172,7 +267,7 @@ def crear_aplicacion(ruta_raiz=None):
     @aplicacion.post(
         "/api/eventos/subir-csv",
         tags=["Tableros y Datos"],
-        summary="Subir archivo .csv de alertas SIDOR para ordenar y comparar",
+        summary="Subir archivo .csv de alertas COMPUDOR para ordenar y comparar",
     )
     async def subir_archivo_csv(
         archivo: UploadFile = File(..., description="Archivo CSV con identificador,marca_tiempo,origen,criticidad"),
@@ -204,7 +299,7 @@ def crear_aplicacion(ruta_raiz=None):
     @aplicacion.post(
         "/api/simulacion/iniciar",
         tags=["Simulacion en Vivo"],
-        summary="Reiniciar o iniciar un nuevo turno de alertas aleatorias SIDOR",
+        summary="Reiniciar o iniciar un nuevo turno de alertas aleatorias COMPUDOR",
     )
     def iniciar_simulacion(solicitud: SolicitudSimulacionIniciar):
         return servicio.iniciar_simulacion(
@@ -290,7 +385,7 @@ def crear_aplicacion(ruta_raiz=None):
             return Response(
                 content=contenido_bytes,
                 media_type="text/csv; charset=utf-8",
-                headers={"Content-Disposition": 'attachment; filename="SIDOR_reporte_ordenado.csv"'},
+                headers={"Content-Disposition": 'attachment; filename="COMPUDOR_reporte_ordenado.csv"'},
             )
 
         if solicitud.formato == "json":
@@ -298,10 +393,10 @@ def crear_aplicacion(ruta_raiz=None):
             return Response(
                 content=contenido_bytes,
                 media_type="application/json; charset=utf-8",
-                headers={"Content-Disposition": 'attachment; filename="SIDOR_informe_auditoria.json"'},
+                headers={"Content-Disposition": 'attachment; filename="COMPUDOR_informe_auditoria.json"'},
             )
 
-        ruta_logo = carpeta_assets / "logo_sidor.png"
+        ruta_logo = carpeta_assets / "logo_compudor.png"
         contenido_pdf = generador_informe.generar_pdf(
             resultado_procesamiento=datos_procesamiento,
             auditoria_reciente=auditoria_info,
@@ -311,7 +406,7 @@ def crear_aplicacion(ruta_raiz=None):
         return Response(
             content=contenido_pdf,
             media_type="application/pdf",
-            headers={"Content-Disposition": 'attachment; filename="SIDOR_informe_comparativo.pdf"'},
+            headers={"Content-Disposition": 'attachment; filename="COMPUDOR_informe_comparativo.pdf"'},
         )
 
     return aplicacion

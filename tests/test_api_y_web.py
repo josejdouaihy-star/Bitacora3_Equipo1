@@ -10,16 +10,24 @@ def test_pantalla_principal_logo_y_swagger():
 
     respuesta_web = cliente.get("/")
     assert respuesta_web.status_code == 200
-    assert "SIDOR" in respuesta_web.text
-    assert "/assets/logo_sidor.png" in respuesta_web.text
+    assert "COMPUDOR" in respuesta_web.text
+    assert "/assets/logo_compudor.png" in respuesta_web.text
+    assert "logo_sidor.png" not in respuesta_web.text
+    assert "pantalla-login" in respuesta_web.text
+    assert "Portal Cliente COMPUDOR - DEMO" not in respuesta_web.text
 
-    respuesta_logo = cliente.get("/assets/logo_sidor.png")
+    respuesta_logo = cliente.get("/assets/logo_compudor.png")
     assert respuesta_logo.status_code == 200
     assert respuesta_logo.headers["content-type"].startswith("image/")
+
+    respuesta_logo_viejo = cliente.get("/assets/logo_sidor.png")
+    assert respuesta_logo_viejo.status_code == 404
 
     respuesta_docs = cliente.get("/docs")
     assert respuesta_docs.status_code == 200
     assert "Swagger UI" in respuesta_docs.text
+    assert "Entrar al demo" in respuesta_docs.text
+    assert "/cliente-compudor" in respuesta_docs.text
 
     esquema = cliente.get("/openapi.json").json()
     assert "/api/eventos/procesar" in esquema["paths"]
@@ -27,10 +35,14 @@ def test_pantalla_principal_logo_y_swagger():
     assert "/api/informes/descargar" in esquema["paths"]
     assert "/api/ejemplos/plantilla.csv" in esquema["paths"]
 
-    respuesta_cliente = cliente.get("/cliente-sidor")
+    respuesta_cliente = cliente.get("/cliente-compudor")
     assert respuesta_cliente.status_code == 200
-    assert "Portal Cliente SIDOR - DEMO" in respuesta_cliente.text
-    assert "/assets/logo_sidor.png" in respuesta_cliente.text
+    assert "Portal Cliente COMPUDOR - DEMO" in respuesta_cliente.text
+    assert "/assets/logo_compudor.png" in respuesta_cliente.text
+
+    respuesta_cliente_alias = cliente.get("/cliente-sidor")
+    assert respuesta_cliente_alias.status_code == 200
+    assert "Portal Cliente COMPUDOR - DEMO" in respuesta_cliente_alias.text
 
     respuesta_cliente_js = cliente.get("/cliente-sidor.js")
     assert respuesta_cliente_js.status_code == 200
@@ -174,9 +186,68 @@ def test_auditoria_fallback_programatico_y_descarga_informes(monkeypatch):
     assert descarga_csv.status_code == 200
     assert "criticidad" in descarga_csv.text
 
-    descarga_json = cliente.post(
+    respuesta_json_descarga = cliente.post(
         "/api/informes/descargar",
         json={"formato": "json", "origen_datos": "simulacion"},
     )
-    assert descarga_json.status_code == 200
-    assert "comparativa_algoritmos" in descarga_json.text
+    assert respuesta_json_descarga.status_code == 200
+    assert "comparativa_algoritmos" in respuesta_json_descarga.text
+
+
+def test_autenticacion_sqlite_roles_y_bitacora(tmp_path):
+    ruta_bd_temporal = tmp_path / "test_compudor_auth.db"
+    aplicacion = crear_aplicacion(ruta_bd_auth=ruta_bd_temporal)
+    cliente = TestClient(aplicacion)
+
+    login_operador = cliente.post(
+        "/api/auth/login",
+        json={"usuario": "operador", "clave": "Monitoreo2026!"},
+    )
+    assert login_operador.status_code == 200
+    datos_operador = login_operador.json()
+    assert datos_operador["usuario"]["rol"] == "operador"
+    assert datos_operador["usuario"]["secciones_permitidas"] == ["tab-simulacion"]
+    assert datos_operador["usuario"]["puede_ver_api"] is False
+
+    login_ti = cliente.post(
+        "/api/auth/login",
+        json={"usuario": "ti_admin", "clave": "CompudorTI2026!"},
+    )
+    assert login_ti.status_code == 200
+    datos_ti = login_ti.json()
+    assert datos_ti["usuario"]["rol"] == "ti"
+    assert datos_ti["usuario"]["secciones_permitidas"] == [
+        "tab-simulacion",
+        "tab-datos",
+        "tab-agente",
+        "tab-experimentos",
+    ]
+    assert datos_ti["usuario"]["puede_ver_api"] is True
+
+    login_fallido = cliente.post(
+        "/api/auth/login",
+        json={"usuario": "ti_admin", "clave": "clave_incorrecta"},
+    )
+    assert login_fallido.status_code == 401
+
+    encabezado_ti = {"Authorization": f"Bearer {datos_ti['token']}"}
+    perfil_ti = cliente.get("/api/auth/perfil", headers=encabezado_ti)
+    assert perfil_ti.status_code == 200
+    assert perfil_ti.json()["usuario"] == "ti_admin"
+    assert perfil_ti.json()["secciones_permitidas"] == datos_ti["usuario"]["secciones_permitidas"]
+
+    cierre = cliente.post("/api/auth/logout", headers=encabezado_ti)
+    assert cierre.status_code == 200
+    assert cierre.json()["cerrada"] is True
+
+    perfil_revocado = cliente.get("/api/auth/perfil", headers=encabezado_ti)
+    assert perfil_revocado.status_code == 401
+
+    bitacora = cliente.get("/api/auth/accesos")
+    assert bitacora.status_code == 200
+    cuerpo_bitacora = bitacora.json()
+    assert cuerpo_bitacora["motor_bd"] == "sqlite3"
+    acciones = [item["accion"] for item in cuerpo_bitacora["accesos"]]
+    assert "login_ok" in acciones
+    assert "login_fallido" in acciones
+    assert "logout" in acciones

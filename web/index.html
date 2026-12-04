@@ -3,31 +3,81 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIDOR · Centro de Cómputo | Auditoría y alertas</title>
-  <link rel="stylesheet" href="/styles.css?v=3" />
+  <title>COMPUDOR · Centro de Cómputo | Auditoría y alertas</title>
+  <link rel="icon" type="image/png" href="/assets/logo_compudor.png" />
+  <link rel="stylesheet" href="/styles.css?v=10" />
 </head>
 <body>
-  <div class="app-shell">
+  <div id="pantalla-login" class="login-overlay">
+    <div class="login-layout">
+      <div class="login-brand">
+        <div class="brand-logo-box login-logo-box">
+          <img src="/assets/logo_compudor.png" alt="Logo COMPUDOR" class="brand-logo" />
+        </div>
+        <div>
+          <p class="login-wordmark">COMPUDOR</p>
+          <p class="login-sub">Centro de Cómputo</p>
+        </div>
+      </div>
+
+      <section class="login-card" aria-labelledby="login-heading">
+      <header class="login-heading">
+        <p class="login-eyebrow">Portal de operaciones</p>
+        <h1 id="login-heading" class="login-title">Iniciar sesión</h1>
+        <p class="login-description">Ingresa tus credenciales para acceder al sistema.</p>
+      </header>
+      <form id="form-login" class="login-form">
+        <label>
+          <span>Usuario</span>
+          <input id="login-usuario" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Tu nombre de usuario" required />
+        </label>
+        <label>
+          <span>Contraseña</span>
+          <input id="login-clave" type="password" autocomplete="current-password" placeholder="Ingresa tu contraseña" required />
+        </label>
+        <div id="login-error" class="alert-error hidden" role="alert"></div>
+        <button id="btn-login-submit" type="submit" class="btn btn-crimson login-submit-btn">Iniciar sesión</button>
+      </form>
+
+      <div class="demo-roles-section">
+        <span class="demo-roles-label">Probar con una cuenta de demostración</span>
+        <div class="demo-roles-grid">
+          <button id="btn-demo-operador" type="button" class="demo-role-btn">
+            <strong>Operador</strong>
+            <span>Monitoreo y alertas</span>
+          </button>
+          <button id="btn-demo-ti" type="button" class="demo-role-btn">
+            <strong>Usuario TI</strong>
+            <span>Auditoría y análisis</span>
+          </button>
+        </div>
+      </div>
+      </section>
+      <p class="login-footer">COMPUDOR &middot; Sistema de auditoría y alertas</p>
+    </div>
+  </div>
+
+  <div id="app-shell-principal" class="app-shell hidden">
     <aside class="sidebar">
       <div class="sidebar-brand">
         <div class="brand-logo-box">
-          <img src="/assets/logo_sidor.png" alt="Logo SIDOR" class="brand-logo" />
+          <img src="/assets/logo_compudor.png" alt="Logo COMPUDOR" class="brand-logo" />
         </div>
         <div class="brand-titles">
-          <span class="brand-name">SIDOR</span>
+          <span class="brand-name">COMPUDOR</span>
           <span class="brand-sub">Centro de Cómputo</span>
         </div>
       </div>
 
       <nav class="sidebar-nav" aria-label="Navegación principal">
-        <button class="nav-item active" data-tab="tab-simulacion" data-crumb="Operaciones / Monitoreo en vivo">
+        <button class="nav-item active" data-tab="tab-simulacion" data-roles="operador,ti" data-crumb="Operaciones / Monitoreo en vivo">
           <svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
           </svg>
           <span>Monitoreo en vivo</span>
         </button>
 
-        <button class="nav-item" data-tab="tab-datos" data-crumb="Operaciones / Datos y comparativa">
+        <button class="nav-item" data-tab="tab-datos" data-roles="ti" data-crumb="Ingeniería TI / Datos y comparativa">
           <svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="18" y1="20" x2="18" y2="10"></line>
             <line x1="12" y1="20" x2="12" y2="4"></line>
@@ -36,7 +86,7 @@
           <span>Datos y comparativa</span>
         </button>
 
-        <button class="nav-item" data-tab="tab-agente" data-crumb="Auditoría / Agente (Qwen 2.5)">
+        <button class="nav-item" data-tab="tab-agente" data-roles="ti" data-crumb="Auditoría TI / Agente (Qwen 2.5)">
           <svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M12 2a4 4 0 0 1 4 4v2h1a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3h1V6a4 4 0 0 1 4-4z"></path>
             <circle cx="9.5" cy="13.5" r="1"></circle>
@@ -45,7 +95,7 @@
           <span>Agente (Qwen 2.5)</span>
         </button>
 
-        <button class="nav-item" data-tab="tab-experimentos" data-crumb="Evidencia / Experimentos y logs">
+        <button class="nav-item" data-tab="tab-experimentos" data-roles="ti" data-crumb="Evidencia TI / Experimentos y logs">
           <svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M9 3h6v4l4 9a3 3 0 0 1-2.7 4.3H7.7A3 3 0 0 1 5 16l4-9V3z"></path>
             <line x1="8" y1="3" x2="16" y2="3"></line>
@@ -54,15 +104,7 @@
         </button>
       </nav>
 
-      <div class="sidebar-bottom">
-        <a href="/cliente-sidor" target="_blank" rel="noopener noreferrer" class="nav-item nav-link">
-          <svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
-            <line x1="3" y1="9" x2="21" y2="9"></line>
-            <line x1="9" y1="21" x2="9" y2="9"></line>
-          </svg>
-          <span>Portal Cliente SIDOR - DEMO</span>
-        </a>
+      <div id="sidebar-api-links" class="sidebar-bottom" data-roles="ti">
         <a href="/docs" target="_blank" rel="noopener noreferrer" class="nav-item nav-link">
           <svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"></path>
@@ -85,6 +127,8 @@
         <div id="breadcrumb-actual" class="breadcrumb">Operaciones / <strong>Monitoreo en vivo</strong></div>
         <div class="topbar-right">
           <span id="badge-ia" class="status-pill status-checking">Verificando modelo local...</span>
+          <span id="usuario-actual-badge" class="user-session-chip">Sin sesión</span>
+          <button id="btn-cerrar-sesion" type="button" class="btn btn-outline-soft btn-sm">Cerrar sesión</button>
         </div>
       </header>
 
@@ -322,7 +366,7 @@
           <div class="page-head">
             <div>
               <h1 class="page-title">Datos y comparativa de algoritmos</h1>
-              <p class="page-subtitle">Envía eventos SIDOR en JSON, CSV o lote sintético para medir tiempos y certificar resultados</p>
+              <p class="page-subtitle">Envía eventos COMPUDOR en JSON, CSV o lote sintético para medir tiempos y certificar resultados</p>
             </div>
             <div class="page-actions">
               <button class="btn btn-outline-soft btn-sm" onclick="descargarInforme('json', 'ultimo_procesamiento')">JSON</button>
@@ -335,7 +379,7 @@
             <article class="card">
               <div class="card-head">
                 <div>
-                  <h2 class="section-title"><span class="accent-bar"></span>Entrada de eventos SIDOR</h2>
+                  <h2 class="section-title"><span class="accent-bar"></span>Entrada de eventos COMPUDOR</h2>
                   <p class="card-sub">Selecciona cómo ingresar los datos al auditor determinista.</p>
                 </div>
               </div>
@@ -369,7 +413,7 @@
 
               <div id="panel-input-json" class="input-mode-panel">
                 <div class="drawer-row" style="margin-bottom: 8px;">
-                  <button id="btn-cargar-ejemplo-json" class="btn btn-ghost btn-sm">Cargar ejemplo SIDOR</button>
+                  <button id="btn-cargar-ejemplo-json" class="btn btn-ghost btn-sm">Cargar ejemplo COMPUDOR</button>
                   <label class="inline-field">
                     <span>Top-K</span>
                     <input id="cmp-json-topk" type="number" min="1" max="50" value="5" style="width: 68px;" />
@@ -570,16 +614,47 @@
               </table>
             </div>
           </article>
+
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="section-title"><span class="accent-bar"></span>Bitácora de accesos recientes (SQLite)</h2>
+                <p class="card-sub">Registro persistido de inicios y cierres de sesión por rol</p>
+              </div>
+              <span class="pill pill-neutral">sqlite3</span>
+            </div>
+            <div class="table-wrap table-scroll">
+              <table class="clean-table compact-table">
+                <thead>
+                  <tr>
+                    <th>Fecha UTC</th>
+                    <th>Usuario</th>
+                    <th>Rol</th>
+                    <th>Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-accesos-sqlite"></tbody>
+              </table>
+            </div>
+          </article>
         </section>
       </main>
 
       <footer class="footer-bar">
-        <span>SIDOR · Auditoría de sistemas · Equipo 1</span>
+        <span>Centro de Cómputo COMPUDOR · Auditoría de sistemas · Equipo 1</span>
         <span id="footer-hora">Última actualización: --:--:--</span>
       </footer>
     </div>
   </div>
 
-  <script src="/app.js?v=3"></script>
+  <dialog id="dialogo-alerta" class="detalle-dialog" aria-labelledby="detalle-alerta-titulo">
+    <header class="dialog-head">
+      <div><p class="login-eyebrow">Detalle del evento</p><h2 id="detalle-alerta-titulo"></h2></div>
+      <form method="dialog"><button class="btn btn-ghost btn-sm" aria-label="Cerrar detalle">Cerrar</button></form>
+    </header>
+    <div id="detalle-alerta-contenido"></div>
+  </dialog>
+
+  <script src="/app.js?v=10"></script>
 </body>
 </html>

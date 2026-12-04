@@ -328,14 +328,14 @@ async function descargarInformeDesdeCliente(formato) {
   const payload = ultimosEventosEnviados
     ? {
         formato,
-        titulo_turno: "Informe Administrativo SIDOR (Cliente API)",
+        titulo_turno: "Informe Administrativo COMPUDOR (Cliente API)",
         origen_datos: "personalizado",
         eventos: ultimosEventosEnviados,
         cantidad_top: ultimoResultadoCliente.cantidad_top,
       }
     : {
         formato,
-        titulo_turno: "Informe Administrativo SIDOR (CSV vía API)",
+        titulo_turno: "Informe Administrativo COMPUDOR (CSV vía API)",
         origen_datos: "ultimo_procesamiento",
         cantidad_top: ultimoResultadoCliente.cantidad_top,
       };
@@ -368,7 +368,7 @@ async function descargarInformeDesdeCliente(formato) {
   const urlDescarga = URL.createObjectURL(blobArchivo);
   const enlace = document.createElement("a");
   enlace.href = urlDescarga;
-  enlace.download = `SIDOR_administrativo.${formato}`;
+  enlace.download = `COMPUDOR_administrativo.${formato}`;
   document.body.appendChild(enlace);
   enlace.click();
   enlace.remove();

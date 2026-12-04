@@ -1,5 +1,6 @@
 import csv
 import heapq
+import hashlib
 import io
 import json
 import random
@@ -455,6 +456,23 @@ class ServicioAuditoriaSidor:
         }
 
     def obtener_estado_simulacion(self):
+        resultado = self.estado_simulacion["resultado_actual"]
+        for seccion in ("tablero_s1", "reporte_s2"):
+            for evento in resultado[seccion]:
+                if "detalle" not in evento:
+                    identidad = f"{self.estado_simulacion['semilla_base']}:{evento['identificador']}:{evento['marca_tiempo']}:{evento['origen']}"
+                    rng = random.Random(hashlib.sha256(identidad.encode()).digest())
+                    latencia = rng.randint(8, 2400)
+                    reintentos = rng.randint(0, 12)
+                    evento["detalle"] = {
+                        "tipo": "Telemetría simulada",
+                        "equipo": f"{evento['origen'].upper()}-{rng.randint(1, 48):02d}",
+                        "canal": f"Canal {rng.randint(1, 16):02d}",
+                        "latencia_ms": latencia,
+                        "reintentos": reintentos,
+                        "perdida_paquetes_pct": round(rng.uniform(0, 18), 2),
+                        "descripcion": f"Evento registrado en {evento['origen'].replace('_', ' ')} con criticidad {evento['criticidad']}/1000. La muestra simulada registró {latencia} ms de latencia y {reintentos} reintentos.",
+                    }
         return {
             "activa": self.estado_simulacion["activa"],
             "tick": self.estado_simulacion["tick"],

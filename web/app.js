@@ -3,7 +3,9 @@ let historialSimulacion = [];
 let eventosRecientesFlujo = [];
 let resultadoSimulacionActual = null;
 let paginaActualS2 = 1;
+let sesionActual = null;
 const FILAS_POR_PAGINA_S2 = 8;
+const CLAVE_TOKEN_SESION = "compudor_token_sesion";
 
 const ETIQUETAS_ORIGEN = {
   alto_horno: "Alto horno",
@@ -165,8 +167,8 @@ function renderizarTablaS1(tablero) {
       const claseFila = item.reciente ? ' class="row-nueva"' : "";
       const tagNueva = item.reciente ? '<span class="pill pill-nueva">NUEVA</span>' : "";
       return `
-        <tr${claseFila}>
-          <td><strong>#${item.identificador}</strong>${tagNueva}</td>
+        <tr${claseFila} data-alerta-id="${item.identificador}">
+          <td><button type="button" class="alerta-id" aria-label="Ver detalle de alerta ${item.identificador}">#${item.identificador}</button>${tagNueva}</td>
           <td>${escaparHtml(formatearOrigen(item.origen))}</td>
           <td>${renderizarBarraCriticidad(item.criticidad)}</td>
           <td>${formatearBandaPill(item.banda)}</td>
@@ -349,9 +351,9 @@ function renderizarTablaS2Paginada() {
       const claseFila = item.reciente ? ' class="row-nueva"' : "";
       const tagNueva = item.reciente ? '<span class="pill pill-nueva">NUEVA</span>' : "";
       return `
-        <tr${claseFila}>
+        <tr${claseFila} data-alerta-id="${item.identificador}">
           <td>${item.posicion}</td>
-          <td>${item.identificador}${tagNueva}</td>
+          <td><button type="button" class="alerta-id" aria-label="Ver detalle de alerta ${item.identificador}">#${item.identificador}</button>${tagNueva}</td>
           <td>${escaparHtml(formatearOrigen(item.origen))}</td>
           <td>${renderizarBarraCriticidad(item.criticidad)}</td>
           <td>${formatearBandaPill(item.banda)}</td>
@@ -761,6 +763,32 @@ async function ejecutarAuditoriaEnVivo() {
   }
 }
 
+async function cargarBitacoraAccesosSqlite() {
+  const tablaAccesos = document.getElementById("tbody-accesos-sqlite");
+  if (!tablaAccesos) {
+    return;
+  }
+  const datosAccesos = await consumirApi("/api/auth/accesos");
+  tablaAccesos.innerHTML = (datosAccesos.accesos || [])
+    .map((itemAcceso) => {
+      const claseAccion =
+        itemAcceso.accion === "login_ok"
+          ? "pill pill-ok-check"
+          : itemAcceso.accion === "login_fallido"
+            ? "pill pill-crit"
+            : "pill pill-neutral";
+      return `
+        <tr>
+          <td>${escaparHtml(itemAcceso.fecha_utc)}</td>
+          <td><strong>${escaparHtml(itemAcceso.usuario)}</strong></td>
+          <td>${escaparHtml(itemAcceso.rol)}</td>
+          <td><span class="${claseAccion}">${escaparHtml(itemAcceso.accion)}</span></td>
+        </tr>
+      `;
+    })
+    .join("");
+}
+
 async function cargarExperimentosYLogs() {
   const datosExp = await consumirApi("/api/experimentos/resumen");
   if (datosExp.disponible) {
@@ -802,13 +830,15 @@ async function cargarExperimentosYLogs() {
       `
     )
     .join("");
+
+  await cargarBitacoraAccesosSqlite();
 }
 
 async function descargarInforme(formato, origenDatos) {
   const titulo =
     origenDatos === "simulacion"
-      ? "Informe Comparativo Turno en Vivo SIDOR"
-      : "Informe Comparativo de Lote Procesado SIDOR";
+      ? "Informe Comparativo Turno en Vivo COMPUDOR"
+      : "Informe Comparativo de Lote Procesado COMPUDOR";
 
   const respuesta = await fetch("/api/informes/descargar", {
     method: "POST",
@@ -828,7 +858,7 @@ async function descargarInforme(formato, origenDatos) {
   const enlace = document.createElement("a");
   const extension = formato === "pdf" ? "pdf" : formato === "csv" ? "csv" : "json";
   enlace.href = urlDescarga;
-  enlace.download = `SIDOR_informe_comparativo.${extension}`;
+  enlace.download = `COMPUDOR_informe_comparativo.${extension}`;
   document.body.appendChild(enlace);
   enlace.click();
   enlace.remove();
@@ -837,8 +867,189 @@ async function descargarInforme(formato, origenDatos) {
 
 window.descargarInforme = descargarInforme;
 
+function detenerFlujoAutomaticoSiActivo() {
+  if (temporizadorStream) {
+    clearInterval(temporizadorStream);
+    temporizadorStream = null;
+    actualizarIndicadorLive(false);
+  }
+}
+
+function mostrarPantallaLogin() {
+  document.querySelectorAll("dialog[open]").forEach((dialogo) => dialogo.close());
+  detenerFlujoAutomaticoSiActivo();
+  sesionActual = null;
+  document.getElementById("app-shell-principal").classList.add("hidden");
+  document.getElementById("pantalla-login").classList.remove("hidden");
+}
+
+function aplicarPermisosDeRol(perfilUsuario) {
+  sesionActual = perfilUsuario;
+  document.getElementById("pantalla-login").classList.add("hidden");
+  document.getElementById("app-shell-principal").classList.remove("hidden");
+
+  const etiquetaRol = perfilUsuario.rol === "ti" ? "Usuario TI" : "Operador";
+  document.getElementById("usuario-actual-badge").textContent =
+    `${etiquetaRol} · ${perfilUsuario.usuario}`;
+
+  const botonesNav = document.querySelectorAll(".sidebar-nav .nav-item");
+  const paneles = document.querySelectorAll(".tab-panel");
+  let primerBotonPermitido = null;
+
+  botonesNav.forEach((boton) => {
+    const rolesPermitidos = (boton.dataset.roles || "").split(",").map((item) => item.trim());
+    const visible = rolesPermitidos.includes(perfilUsuario.rol);
+    boton.classList.toggle("hidden", !visible);
+    boton.classList.remove("active");
+    if (visible && !primerBotonPermitido) {
+      primerBotonPermitido = boton;
+    }
+  });
+
+  paneles.forEach((panel) => panel.classList.remove("active"));
+
+  const bloqueApiLinks = document.getElementById("sidebar-api-links");
+  if (bloqueApiLinks) {
+    bloqueApiLinks.classList.toggle("hidden", !perfilUsuario.puede_ver_api);
+  }
+
+  if (primerBotonPermitido) {
+    primerBotonPermitido.click();
+  }
+
+  cargarEstadoInicialSimulacion();
+  if (perfilUsuario.rol === "ti") {
+    procesarSintetico();
+    cargarExperimentosYLogs();
+  }
+  actualizarEstadoSistema();
+}
+
+async function manejarSubmitLogin(eventoSubmit) {
+  eventoSubmit.preventDefault();
+  const cajaError = document.getElementById("login-error");
+  cajaError.classList.add("hidden");
+
+  const usuario = document.getElementById("login-usuario").value.trim();
+  const clave = document.getElementById("login-clave").value;
+
+  try {
+    const respuestaAuth = await consumirApi("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ usuario, clave }),
+    });
+    localStorage.setItem(CLAVE_TOKEN_SESION, respuestaAuth.token);
+    aplicarPermisosDeRol(respuestaAuth.usuario);
+  } catch (errorAuth) {
+    cajaError.textContent = errorAuth.message || "Credenciales inválidas.";
+    cajaError.classList.remove("hidden");
+  }
+}
+
+async function cerrarSesionActual() {
+  const tokenGuardado = localStorage.getItem(CLAVE_TOKEN_SESION);
+  if (tokenGuardado) {
+    try {
+      await fetch("/api/auth/logout", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${tokenGuardado}` },
+      });
+    } catch (_errorLogout) {
+    }
+  }
+  localStorage.removeItem(CLAVE_TOKEN_SESION);
+  mostrarPantallaLogin();
+}
+
+async function verificarSesionPersistida() {
+  const tokenGuardado = localStorage.getItem(CLAVE_TOKEN_SESION);
+  if (!tokenGuardado) {
+    mostrarPantallaLogin();
+    return;
+  }
+  try {
+    const perfil = await consumirApi("/api/auth/perfil", {
+      headers: { Authorization: `Bearer ${tokenGuardado}` },
+    });
+    aplicarPermisosDeRol(perfil);
+  } catch (_errorToken) {
+    localStorage.removeItem(CLAVE_TOKEN_SESION);
+    mostrarPantallaLogin();
+  }
+}
+
+let temporizadorCierreDetalle = null;
+
+function cerrarDetalleAlerta() {
+  const dialogo = document.getElementById("dialogo-alerta");
+  if (!dialogo.open || dialogo.classList.contains("cerrando")) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    dialogo.close();
+    return;
+  }
+  dialogo.classList.add("cerrando");
+  temporizadorCierreDetalle = setTimeout(() => dialogo.close(), 150);
+}
+
+function abrirDetalleAlerta(identificador) {
+  const evento = resultadoSimulacionActual?.reporte_s2.find((item) => item.identificador === identificador);
+  if (!evento) return;
+  const detalle = evento.detalle;
+  const campos = [
+    ["Origen", formatearOrigen(evento.origen)],
+    ["Fecha del evento", formatearFechaHora(evento.marca_tiempo)],
+    ["Criticidad", `${evento.criticidad} / 1000`],
+    ["Estado", evento.banda],
+    ["Posición en S2", evento.posicion],
+    ["En alertas prioritarias", resultadoSimulacionActual.tablero_s1.some((e) => e.identificador === identificador) ? "Sí" : "No"],
+  ];
+  if (detalle) {
+    campos.push(["Equipo", detalle.equipo], ["Canal", detalle.canal], ["Latencia", `${detalle.latencia_ms} ms`],
+      ["Reintentos", detalle.reintentos], ["Pérdida de paquetes", `${detalle.perdida_paquetes_pct} %`]);
+  }
+  document.getElementById("detalle-alerta-titulo").textContent = `Alerta #${identificador}`;
+  document.getElementById("detalle-alerta-contenido").innerHTML = `
+    <p class="detalle-nota">${escaparHtml(detalle?.tipo || "Datos del evento")} · Datos al abrir el detalle</p>
+    <p class="detalle-descripcion">${escaparHtml(detalle?.descripcion || "Información recibida del evento seleccionado.")}</p>
+    <dl class="detalle-grid">${campos.map(([nombre, valor]) => `<div><dt>${escaparHtml(nombre)}</dt><dd>${escaparHtml(valor)}</dd></div>`).join("")}</dl>`;
+  document.getElementById("dialogo-alerta").showModal();
+}
+
 document.addEventListener("DOMContentLoaded", () => {
+  const dialogoDetalle = document.getElementById("dialogo-alerta");
+  dialogoDetalle.querySelector("form").addEventListener("submit", (evento) => {
+    evento.preventDefault();
+    cerrarDetalleAlerta();
+  });
+  dialogoDetalle.addEventListener("cancel", (evento) => {
+    evento.preventDefault();
+    cerrarDetalleAlerta();
+  });
+  dialogoDetalle.addEventListener("close", () => {
+    clearTimeout(temporizadorCierreDetalle);
+    temporizadorCierreDetalle = null;
+    dialogoDetalle.classList.remove("cerrando");
+  });
+  for (const id of ["tbody-s1", "tbody-s2"]) {
+    document.getElementById(id).addEventListener("click", (evento) => {
+      const fila = evento.target.closest("tr[data-alerta-id]");
+      if (fila) abrirDetalleAlerta(Number(fila.dataset.alertaId));
+    });
+  }
+
   inicializarNavegacion();
+
+  document.getElementById("form-login").addEventListener("submit", manejarSubmitLogin);
+  document.getElementById("btn-cerrar-sesion").addEventListener("click", cerrarSesionActual);
+  document.getElementById("btn-demo-operador").addEventListener("click", () => {
+    document.getElementById("login-usuario").value = "operador";
+    document.getElementById("login-clave").value = "Monitoreo2026!";
+  });
+  document.getElementById("btn-demo-ti").addEventListener("click", () => {
+    document.getElementById("login-usuario").value = "ti_admin";
+    document.getElementById("login-clave").value = "CompudorTI2026!";
+  });
 
   document.getElementById("btn-toggle-config").addEventListener("click", () => {
     document.getElementById("drawer-config-sim").classList.toggle("hidden");
@@ -904,8 +1115,5 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("btn-recargar-logs").addEventListener("click", cargarExperimentosYLogs);
 
   document.getElementById("btn-cargar-ejemplo-json").click();
-  actualizarEstadoSistema();
-  cargarEstadoInicialSimulacion();
-  procesarSintetico();
-  cargarExperimentosYLogs();
+  verificarSesionPersistida();
 });

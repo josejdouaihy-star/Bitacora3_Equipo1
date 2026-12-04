@@ -19,8 +19,9 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 Write-Host "=============================================================================="
-Write-Host "  SIDOR · Pantalla Web Corporativa y Swagger UI"
-Write-Host "  Pantalla SIDOR : http://127.0.0.1:8000/"
+Write-Host "  Centro de Computo COMPUDOR · Pantalla Web y Swagger UI"
+Write-Host "  Panel COMPUDOR : http://127.0.0.1:8000/"
+Write-Host "  Portal DEMO    : http://127.0.0.1:8000/cliente-compudor"
 Write-Host "  Swagger API    : http://127.0.0.1:8000/docs"
 Write-Host "  Presiona Ctrl+C para detener el servidor."
 Write-Host "=============================================================================="

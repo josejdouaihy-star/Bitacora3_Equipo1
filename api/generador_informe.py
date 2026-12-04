@@ -70,7 +70,7 @@ class GeneradorInformeSidor:
         self,
         resultado_procesamiento,
         auditoria_reciente=None,
-        titulo_turno="Informe Comparativo y Ordenado de Turno SIDOR",
+        titulo_turno="Informe Comparativo y Ordenado de Turno COMPUDOR",
         ruta_logo=None,
     ):
         buffer_pdf = io.BytesIO()
@@ -120,7 +120,7 @@ class GeneradorInformeSidor:
         elementos = []
         ruta_logo_path = Path(ruta_logo) if ruta_logo else None
         bloque_titulo = [
-            Paragraph("SIDERURGICA DEL ORINOCO ALFREDO MANEIRO (SIDOR)", estilo_subtitulo),
+            Paragraph("CENTRO DE COMPUTO COMPUDOR", estilo_subtitulo),
             Paragraph(titulo_turno, estilo_titulo),
             Paragraph(
                 f"Generado UTC: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')} | "
@@ -132,8 +132,8 @@ class GeneradorInformeSidor:
         ]
 
         if ruta_logo_path and ruta_logo_path.exists():
-            imagen_logo = Image(str(ruta_logo_path), width=1.45 * inch, height=1.0 * inch)
-            encabezado = Table([[imagen_logo, bloque_titulo]], colWidths=[1.6 * inch, 5.7 * inch])
+            imagen_logo = Image(str(ruta_logo_path), width=0.95 * inch, height=0.95 * inch)
+            encabezado = Table([[imagen_logo, bloque_titulo]], colWidths=[1.15 * inch, 6.15 * inch])
             encabezado.setStyle(
                 TableStyle(
                     [

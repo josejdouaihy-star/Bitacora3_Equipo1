@@ -6,7 +6,7 @@ class EventoEntradaApi(BaseModel):
     identificador: int = Field(
         ...,
         ge=1,
-        description="Identificador unico de la alerta o evento en SIDOR.",
+        description="Identificador unico de la alerta o evento en COMPUDOR.",
         examples=[101],
     )
     marca_tiempo: int = Field(
@@ -34,7 +34,7 @@ class EventoEntradaApi(BaseModel):
 class SolicitudProcesamientoEventos(BaseModel):
     eventos: Optional[list[EventoEntradaApi]] = Field(
         default=None,
-        description="Lista personalizada de eventos SIDOR. Si se omite o es nula, se genera un lote sintetico reproducible.",
+        description="Lista personalizada de eventos COMPUDOR. Si se omite o es nula, se genera un lote sintetico reproducible.",
         examples=[
             [
                 {"identificador": 1, "marca_tiempo": 1763000100, "origen": "erp", "criticidad": 320},
@@ -133,7 +133,7 @@ class SolicitudInformeDescarga(BaseModel):
         description="Formato del informe comparativo descargable.",
     )
     titulo_turno: str = Field(
-        default="Informe Comparativo y Ordenado de Turno SIDOR",
+        default="Informe Comparativo y Ordenado de Turno COMPUDOR",
         min_length=3,
         max_length=120,
     )
@@ -146,3 +146,20 @@ class SolicitudInformeDescarga(BaseModel):
         description="Solo requerido si origen_datos es personalizado.",
     )
     cantidad_top: int = Field(default=10, ge=1, le=100)
+
+
+class SolicitudLogin(BaseModel):
+    usuario: str = Field(
+        ...,
+        min_length=3,
+        max_length=60,
+        description="Nombre de usuario registrado en SQLite (operador o ti_admin).",
+        examples=["operador"],
+    )
+    clave: str = Field(
+        ...,
+        min_length=4,
+        max_length=120,
+        description="Contrasena del usuario.",
+        examples=["Monitoreo2026!"],
+    )
