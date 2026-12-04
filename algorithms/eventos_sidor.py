@@ -55,9 +55,8 @@ def construir_evento_individual(indice_evento, tiempo_base, generador):
     return EventoSidor(indice_evento, marca_tiempo, origen_evento, criticidad_calculada)
 
 
-def generar_lote_eventos_sidor(cantidad_eventos, semilla=2026):
+def generar_lote_eventos_sidor(cantidad_eventos, semilla=2026, tiempo_base=1763000000):
     generador = random.Random(semilla)
-    tiempo_base = 1763000000
     lista_eventos = [
         construir_evento_individual(indice_evento, tiempo_base, generador)
         for indice_evento in range(1, cantidad_eventos + 1)

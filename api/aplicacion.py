@@ -53,8 +53,7 @@ def crear_aplicacion(ruta_raiz=None, ruta_bd_auth=None):
     aplicacion = FastAPI(
         title="Centro de Computo COMPUDOR · API de Auditoria Algoritmica y Tableros",
         description=(
-            "[Abrir Portal Cliente COMPUDOR - DEMO](/cliente-compudor) | "
-            "[Ir al Panel Principal · Centro de Computo COMPUDOR](/)\n\n"
+            "[Abrir Portal Cliente COMPUDOR - DEMO](/cliente-compudor)\n\n"
             "API REST y Swagger UI del **Centro de Computo COMPUDOR** (Equipo 1) para priorizacion en tiempo real "
             "(Tablero S1 Top-K), cierre de turno (Reporte S2 Heapsort / Quicksort 3 vias), simulacion dinamica de alertas "
             "y auditoria con Qwen 2.5-coder:3b local y respaldo programatico determinista."

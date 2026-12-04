@@ -28,8 +28,10 @@ def test_pantalla_principal_logo_y_swagger():
     assert "Swagger UI" in respuesta_docs.text
     assert "Entrar al demo" in respuesta_docs.text
     assert "/cliente-compudor" in respuesta_docs.text
+    assert 'href="/"' not in respuesta_docs.text
 
     esquema = cliente.get("/openapi.json").json()
+    assert "[Ir al Panel Principal" not in esquema["info"]["description"]
     assert "/api/eventos/procesar" in esquema["paths"]
     assert "/api/simulacion/tick" in esquema["paths"]
     assert "/api/informes/descargar" in esquema["paths"]
@@ -39,6 +41,7 @@ def test_pantalla_principal_logo_y_swagger():
     assert respuesta_cliente.status_code == 200
     assert "Portal Cliente COMPUDOR - DEMO" in respuesta_cliente.text
     assert "/assets/logo_compudor.png" in respuesta_cliente.text
+    assert 'href="/"' not in respuesta_cliente.text
 
     respuesta_cliente_alias = cliente.get("/cliente-sidor")
     assert respuesta_cliente_alias.status_code == 200

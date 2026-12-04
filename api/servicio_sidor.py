@@ -36,7 +36,7 @@ class ServicioAuditoriaSidor:
             "activa": False,
             "tick": 0,
             "contador_id": 0,
-            "tiempo_actual": 1763000000,
+            "tiempo_actual": int(time.time()),
             "semilla_base": 2026,
             "generador_aleatorio": random.Random(2026),
             "eventos_actuales": [],
@@ -321,10 +321,13 @@ class ServicioAuditoriaSidor:
         semilla=None,
         incluir_lomuto=False,
     ):
-        semilla_usada = semilla if semilla is not None else int(time.time() * 1000) % 1000000
+        inicio_turno = time.time()
+        semilla_usada = semilla if semilla is not None else int(inicio_turno * 1000) % 1000000
         generador_rng = random.Random(semilla_usada)
-        eventos_base = generar_lote_eventos_sidor(cantidad_inicial, semilla=semilla_usada)
-        tiempo_maximo = max((item.marca_tiempo for item in eventos_base), default=1763000000)
+        eventos_base = generar_lote_eventos_sidor(
+            cantidad_inicial, semilla=semilla_usada, tiempo_base=int(inicio_turno)
+        )
+        tiempo_maximo = max((item.marca_tiempo for item in eventos_base), default=int(inicio_turno))
 
         self.estado_simulacion = {
             "activa": True,
